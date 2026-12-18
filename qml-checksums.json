@@ -1,0 +1,14 @@
+{
+  "components/RusticQIcon.qml": [
+    "638ccc56ddb79074e014c1adf08732a47c10ae917e272edb9215ca5fa1a8d947",
+    "f865c1b976ec7f84540fed864608c5e47aa57e70f1198237ea7a8db16db1079a"
+  ],
+  "components/BarZone.qml": [
+    "ba082a1699be949bfcff777896f7d839a0e1b0fa659e4127eb177fe852faaec2",
+    "7ebf4d6152bd170376d8c1d4ae74edaa300d4e023e8293268df6b37adccee375"
+  ],
+  "modules/settings/pages/SettingsAboutPage.qml": [
+    "b6309c6501895e291bd4a25e903e5dfda6e6317db71fa37c63d36b7d4ab708a3",
+    "71c2e73e603478831f4dd4528fbcbe8dfbd3d2376ccd47829bc7fb1bf718e02d"
+  ]
+}

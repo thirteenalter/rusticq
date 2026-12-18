@@ -1,0 +1,53 @@
+  INFO: Launching config: "/tmp/rusticq-motion-ui-nui5ost_/shell.qml"
+  INFO: Shell ID: "e2fed69b994449dd5827bec5fe084f15" Path ID "e2fed69b994449dd5827bec5fe084f15"
+  INFO: Saving logs to "/tmp/rusticq-motion-ui-nui5ost_/quickshell/by-id/ukbth5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-motion-ui-nui5ost_/quickshell/by-id/ukbth5pt/ipc.sock"
+  WARN scene: @components/settings/SettingsDropdown.qml[21:88]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsDropdown.qml[21:88]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsTextField.qml[22:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsButton.qml[14:67]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsButton.qml[14:9]: Unable to assign [undefined] to double
+  WARN scene: @components/settings/SettingsDropdown.qml[21:88]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsDropdown.qml[21:88]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsButton.qml[14:67]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsButton.qml[14:9]: Unable to assign [undefined] to double
+  WARN scene: @components/settings/SettingsDropdown.qml[21:88]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsToggle.qml[15:26]: Unable to assign [undefined] to QColor
+  WARN scene: @modules/settings/pages/SettingsWindowAppearance.qml[35:49]: Unable to assign [undefined] to QString
+  WARN scene: @components/settings/SettingsColorPicker.qml[24:107]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  WARN scene: @components/settings/SettingsNumberInput.qml[36:9]: Unable to assign [undefined] to QColor
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-stable-ui-home-c4io0g4_/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: MOTION TEST test_directions_and_replay failed=false stage=
+ DEBUG qml: MOTION TEST test_entry_exit_and_no_input_during_close failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_entry_waits_for_the_first_native_frame failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_icon_size_exact_pixels_limits_and_editor failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_loader_survives_close_and_quick_reopen failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_motion_styles_are_distinct_and_validated failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_off_settles_active_transitions_immediately failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_reopening_reverses_from_current_frame failed=false stage=exit settled
+ DEBUG qml: MOTION TEST test_z_appearance_toggle_keyboard_and_save failed=false stage=exit settled
+ DEBUG qml: MOTION RESULTS 10 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-motion-ui-nui5ost_/shell.qml"
+  INFO: Shell ID: "e2fed69b994449dd5827bec5fe084f15" Path ID "e2fed69b994449dd5827bec5fe084f15"
+  INFO: Saving logs to "/tmp/rusticq-motion-ui-nui5ost_/quickshell/by-id/0lfth5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-motion-ui-nui5ost_/quickshell/by-id/0lfth5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: MOTION RELOAD PASS
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-stable-ui-home-c4io0g4_/.config/aether/theme/colors.toml failed: File does not exist.
+PASS: surface entry/exit, interrupted motion, instant mode, loader retention, directions and setting save/reload

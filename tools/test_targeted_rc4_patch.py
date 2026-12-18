@@ -4,6 +4,9 @@ with tempfile.TemporaryDirectory() as d:
     p=pathlib.Path(d); home=p/'home'; home.mkdir()
     prog=p/'quickshell'; (prog/'scripts').mkdir(parents=True); (prog/'shell.qml').write_text('Item {}\n')
     shutil.copy2(PATCH,prog/'scripts/rustiq-desktop-integration.py')
+    shutil.copy2(PATCH.parent/'rusticq-bindings.lua',prog/'scripts/rusticq-bindings.lua')
+    (prog/'config').mkdir()
+    shutil.copy2(PATCH.parents[1]/'config/shortcut-defaults.json',prog/'config/shortcut-defaults.json')
     config=home/'.config/hypr'; config.mkdir(parents=True)
     (config/'hyprland.lua').write_text('-- main\nrequire("default.hypr.omarchy")\nrequire("hypr.bindings")\n')
     original_keys='-- custom\no.bind("SUPER + N", "Terminal", "foot")\n'

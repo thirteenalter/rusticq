@@ -16,7 +16,7 @@ Singleton {
     }
 
     function action(command) {
-        if (["start-screen", "start-region", "start-audio", "stop", "folder", "portal-check"].indexOf(command) < 0)
+        if (["start-screen", "start-region", "start-audio", "toggle", "stop", "folder", "portal-check"].indexOf(command) < 0)
             return;
         Quickshell.execDetached(["python3", helper, command]);
         refreshLater.restart();

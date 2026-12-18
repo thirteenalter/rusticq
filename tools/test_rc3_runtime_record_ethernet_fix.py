@@ -44,6 +44,7 @@ while running: time.sleep(0.05)
         recorder.chmod(0o755)
         env = os.environ.copy()
         env.update(XDG_RUNTIME_DIR=str(path / 'run'), XDG_VIDEOS_DIR=str(path / 'videos'),
+                   RUSTICQ_RECORDING_BACKEND='wf-recorder',
                    PATH=str(mockbin) + ':' + env.get('PATH', ''))
         assert call(env, 'status')['active'] is False
         started = call(env, 'start-screen')

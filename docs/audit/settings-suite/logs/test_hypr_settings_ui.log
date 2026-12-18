@@ -1,12 +1,12 @@
-  INFO: Launching config: "/tmp/rusticq-hypr-ui-95hceapu/shell.qml"
-  INFO: Shell ID: "4ac85e43a074546cc8655c59e8f5d609" Path ID "4ac85e43a074546cc8655c59e8f5d609"
-  INFO: Saving logs to "/tmp/rusticq-hypr-ui-95hceapu/quickshell/by-id/3oz04pt/log.qslog"
+  INFO: Launching config: "/tmp/rusticq-hypr-ui-z4g_y7ar/shell.qml"
+  INFO: Shell ID: "f5d87186fce368b95f3c5cae4fc22e07" Path ID "f5d87186fce368b95f3c5cae4fc22e07"
+  INFO: Saving logs to "/tmp/rusticq-hypr-ui-z4g_y7ar/quickshell/by-id/3lw05pt/log.qslog"
   WARN: --- WARNING ---
   WARN: WAYLAND_DISPLAY is present but QT_QPA_PLATFORM is "offscreen"
   WARN: If you are actually running wayland, set QT_QPA_PLATFORM to "wayland" or most functionality will be broken.
- ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-hypr-ui-95hceapu/quickshell/by-id/3oz04pt/ipc.sock"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-hypr-ui-z4g_y7ar/quickshell/by-id/3lw05pt/ipc.sock"
   INFO: Configuration Loaded
-  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-hypr-ui-95hceapu/home/.config/aether/theme/colors.toml failed: File does not exist.
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-hypr-ui-z4g_y7ar/home/.config/aether/theme/colors.toml failed: File does not exist.
   WARN: This plugin does not support setting window masks
  DEBUG qml: HYPR TEST test_a_existing_settings_still_loads failed=false
  DEBUG qml: HYPR TEST test_b_review_and_apply_refreshes_state failed=false
@@ -25,6 +25,8 @@
  DEBUG qml: HYPR TEST test_search_aliases failed=false
   WARN: This plugin does not support setting window masks
  DEBUG qml: HYPR TEST test_search_highlight_and_resize failed=false
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ DEBUG qml: HYPR TEST test_shortcut_recorder_captures_close_combination_without_closing failed=false
   WARN: This plugin does not support setting window masks
   WARN: This plugin does not support setting window masks
  DEBUG qml: HYPR TEST test_sidebar_hover_and_content_are_scoped_to_the_row failed=false
@@ -34,5 +36,5 @@
   WARN: This plugin does not support setting window masks
  DEBUG qml: HYPR TEST test_z_capture_preview failed=false
  DEBUG qml: HYPR TEST test_zz_external_config_change_invalidates_preview failed=false
- DEBUG qml: HYPR RESULTS 19 passed, 0 failed
+ DEBUG qml: HYPR RESULTS 20 passed, 0 failed
 Hyprland studio UI: navigation, launcher, drafts, presets, sizing and persistence passed.

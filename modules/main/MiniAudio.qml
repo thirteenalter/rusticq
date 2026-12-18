@@ -4,6 +4,8 @@ import Quickshell
 import Quickshell.Services.Pipewire
 import "../../config"
 import "../../components"
+import "../../services"
+import "../settings/pages" as AudioSettings
 
 // Compact single audio card; height is measured from content, not the popup.
 Rectangle {
@@ -33,7 +35,7 @@ Rectangle {
     // Native PipeWire peak capture (no synthetic/volume-only animation).
     // The monitors sample only while the Advanced view is open.
     PwNodePeakMonitor { id: outputPeak; node: root.sink; enabled: root.detailsOpen && root.visible && root.available }
-    PwNodePeakMonitor { id: microphonePeak; node: root.source; enabled: root.detailsOpen && root.visible && root.source !== null }
+    PwNodePeakMonitor { id: microphonePeak; node: root.source; enabled: root.visible && root.source !== null }
     Flickable {
         anchors.fill: parent
         clip: true
@@ -48,7 +50,7 @@ Rectangle {
         RowLayout {
             Layout.fillWidth: true; spacing: 9
             Rectangle { Layout.preferredWidth: 32; Layout.preferredHeight: 32; radius: root.settingsTheme.glassRadius("card", 10); color: root.settingsTheme.glassColor("card", Qt.alpha(root.settingsTheme.accent, .13))
-                Icon { anchors.centerIn: parent; icon: root.available && root.sink.audio.muted ? "\ue04f" : "\ue050"; font.pixelSize: 18; color: root.settingsTheme.accent }
+                Icon { anchors.centerIn: parent; icon: AudioJackService.deviceIcon; font.pixelSize: 18; color: root.settingsTheme.accent }
             }
             ColumnLayout { Layout.fillWidth: true; spacing: 1
                 GlassLabel { text: "Audio"; color: root.settingsTheme.foreground; font.pixelSize: Fonts.scale(13); font.family: Fonts.poppinsSB.name }
@@ -87,6 +89,13 @@ Rectangle {
                 }
                 MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.advancedOpen = !root.advancedOpen }
             }
+        }
+        AudioJackControls { Layout.fillWidth: true; peak: Math.min(1, Math.max(0, microphonePeak.peak || 0)) }
+        Loader {
+            active: root.fullSettings
+            visible: active
+            Layout.fillWidth: true
+            sourceComponent: AudioSettings.HardwareAudioJackSettings {}
         }
         ColumnLayout { visible: root.detailsOpen; Layout.fillWidth: true; spacing: 10
             Item { Layout.fillWidth: true; Layout.preferredHeight: root.settingsTheme.sectionGap }

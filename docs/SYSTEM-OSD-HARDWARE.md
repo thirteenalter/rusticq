@@ -1,4 +1,4 @@
-# RusticQ Beta 1 — Native System OSD
+# RusticQ — Native System OSD
 
 One transient, non-focusable Wayland OSD is shown on the monitor focused by Hyprland. It uses RusticQ's existing Theme and Fonts and does not register a notification server or grab the keyboard.
 
@@ -7,10 +7,14 @@ One transient, non-focusable Wayland OSD is shown on the monitor focused by Hypr
 - **Speaker volume or speaker mute/unmute:** native Quickshell `PwObjectTracker` + PipeWire audio property change signals. External `wpctl`, media keys and UI controls are reflected if they change the default audio sink.
 - **Microphone mute/unmute:** native PipeWire default source property changes.
 - **Screen brightness:** a single unprivileged watcher reads `/sys/class/backlight/*/{brightness,max_brightness}` (approx. every 600 ms) and announces changes; does not need `brightnessctl` for observation.
-- **Keyboard backlight:** same watcher reads `kbd_backlight`/`keyboard_backlight` LED sysfs values. If neither brightness device is present, watcher exits without leaving an idle process.
-- **Touchpad enabled/disabled:** OSD is triggered for RusticQ's own `osd-touchpad-toggle` shortcut after Hyprland confirms the change. It does **not** claim to track arbitrary external mouse disable/enable operations. It never disables a generic mouse or all pointer devices.
+- **Keyboard backlight:** same watcher reads `kbd_backlight`/`keyboard_backlight` LED sysfs values.
+- **Touchpad enabled/disabled:** RusticQ actions show their confirmed result. The same watcher also observes Omarchy's `~/.local/state/omarchy/toggles/hypr/touchpad-disabled-name` marker and RusticQ's runtime touchpad status file. Existing Omarchy touchpad shortcuts therefore produce the same popup. Observation only reads files; it never calls `hyprctl` repeatedly or disables generic mice. Arbitrary tools that change device state without these markers are not claimed to be observable.
 
-The OSD hides after 1.65 seconds, does not alter workspace geometry, and has no independent input/focus grab. Initial PipeWire state is suppressed during a short 1.5 s grace period to avoid an unsolicited startup popup.
+The watcher remains available in a Hyprland session for touchpad status even on machines without backlight LEDs. Outside Hyprland, it exits if no supported hardware or status source exists. Startup status is used as a baseline and does not create a popup.
+
+The OSD hides after 1.65 seconds, does not alter workspace geometry, and has no independent input/focus grab. Its input region is empty, allowing clicks to reach applications underneath. Initial PipeWire state is suppressed during a short 1.5 s grace period to avoid an unsolicited startup popup. Identical results from the control and watcher paths are briefly deduplicated.
+
+The shared `components/SystemOsdContent.qml` presentation uses a 48px icon, clear title, right-aligned value/status, thin level track, and real keyboard-light stages. Trackpad and microphone use explicit enabled/muted status rather than fabricated percentages. Material, typography, color and motion follow RusticQ's existing Theme and Fonts.
 
 ## Controls
 
@@ -41,7 +45,7 @@ Existing Omarchy volume and brightness binds **can remain untouched**: OSD obser
 - Quickshell 0.3.1 PipeWire service and PipeWire running: required for native audio OSD.
 - `/sys/class/backlight/` or `/sys/class/leds/*kbd_backlight`: needed for automatic screen/keyboard brightness observation.
 - `brightnessctl`: needed **only when RusticQ itself adjusts brightness**. Your regular Fn keys may still work without it.
-- `hyprctl`: needed for `osd-touchpad-toggle`. It reads `hyprctl -j devices`, selects only a named touchpad/trackpad, and uses the `device[name]:enabled` keyword, falling back to Lua `hl.device` on Quattro when required. If the enabled state is not available from Hyprland, the operation refuses to guess.
+- `hyprctl`: needed for touchpad controls. It reads the device inventory, selects only a named touchpad/trackpad, and tries Quattro's Lua `hl.device` API before the classic `device[name]:enabled` keyword. Explicit On/Off is available; the toggle baseline is described below.
 
 No root, sudo, daemon registrations, persistent compositor edits, or automatic disabling of the user's pointer device. For unsupported hardware, the popup shows a concise error. No credentials or user data are collected. The watcher runs only while System OSD is enabled and hardware information is available; there is no claim of a measured RAM improvement without an actual session benchmark.
 
@@ -65,7 +69,7 @@ Keyboard backlight is **Off or up to three real brightness levels**. If the LED 
 
 Touchpad now has **Enable / Disable / Toggle** controls in Settings → Modules → System OSD, and the three corresponding `osd-touchpad-on`, `osd-touchpad-off`, `osd-touchpad-toggle` shortcut actions. OSD status is shown only after Hyprland accepts the device change. It selects devices explicitly named `touchpad`/`trackpad`, leaving external mice alone. On Omarchy Quattro it uses the `hl.device(...)` command; classic Hyprland can fall back to the `device[name]:enabled` keyword. Device names are quoted and never passed through a shell. Hyprland commonly omits the `enabled` field from its device inventory, so first toggle defaults to the normally enabled state **unless** an Omarchy persisted disable marker or previous RusticQ session state indicates otherwise. Explicit On/Off avoids any ambiguity on first use.
 
-Touchpad state changes made by RusticQ apply to the **running Hyprland session**. They do not rewrite Omarchy's persistent input configuration and may be overridden by Hyprland reload, existing rules, or external touchpad tools. When testing with Fn keys, bind `osd-touchpad-toggle` to that key under Settings → Shortcuts rather than replacing a working existing binding automatically. `touchpad-on` can always be bound separately as a recovery shortcut. The OSD does not claim to detect external programs' touchpad changes, only its own accepted operations.
+Touchpad state changes made by RusticQ apply to the **running Hyprland session**. They do not rewrite Omarchy's persistent input configuration and may be overridden by Hyprland reload, existing rules, or external touchpad tools. Existing Omarchy toggle bindings can stay in place: marker transitions now reach the OSD. New bindings can use `osd-touchpad-toggle`; `touchpad-on` is also available. Tools that bypass both known status files remain outside automatic observation.
 
 If a touchpad is not detected, the helper reports an error rather than disabling all pointer devices. No sudo, Polkit, or extra daemon is needed. Sample manual test:
 

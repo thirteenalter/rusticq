@@ -109,14 +109,17 @@ class Beta1Tests(unittest.TestCase):
         subprocess.run(['bash','-n',str(script)],check=True)
         local=subprocess.run(['bash',str(script),'--dry-run'],capture_output=True,text=True,check=True)
         self.assertIn('no packages installed',local.stdout)
-        piped=subprocess.run(['bash','-s','--','--dry-run'],input=script.read_text(),capture_output=True,text=True,check=True)
+        with tempfile.TemporaryDirectory() as outside_source:
+            piped=subprocess.run(['bash','-s','--','--dry-run'],input=script.read_text(),
+                                 cwd=outside_source,capture_output=True,text=True,check=True)
         self.assertIn('REMOTE DRY RUN',piped.stdout)
         self.assertIn('thirteenalter/rusticq/zip/refs/heads/main', script.read_text())
 
-    def test_beta_readme_is_not_placeholder_url(self):
+    def test_current_readme_is_not_placeholder_url(self):
         readme=(ROOT/'README.md').read_text()
         self.assertIn('https://raw.githubusercontent.com/thirteenalter/rusticq/refs/heads/main/scripts/install.sh', readme)
-        self.assertIn('rusticq-beta1-patch.zip', readme)
+        tag=(ROOT/'VERSION').read_text().strip()
+        self.assertIn('rusticq-'+tag+'-full.zip', readme)
         self.assertTrue((ROOT/'changelog/BETA-1.md').exists())
 
 if __name__=='__main__':

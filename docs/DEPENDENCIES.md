@@ -1,19 +1,59 @@
 # RusticQ dependencies (Arch packages)
 
-The machine-readable source of truth is [`config/dependencies.json`](../config/dependencies.json). Installation checks inspect installed pacman packages; they do **not** check whether services are running. Package names below refer to official Arch repositories, not AUR.
+The machine-readable source of truth is [`config/dependencies.json`](../config/dependencies.json). Installation checks inspect installed pacman packages; they do **not** check whether services are running. Packages come from configured Arch/Omarchy repositories; no AUR helper or repository setup is performed.
 
 ## Core — automatic local setup
 
 | Package | Purpose |
 | --- | --- |
-| `quickshell` | Quickshell runtime. Beta 1 was built against 0.3.1. |
+| `quickshell` | Quickshell runtime, minimum 0.3.1; checked before source installation. |
 | `hyprland` | Hyprland window compositor and monitor/workspace APIs. |
 | `python` | Backend scripts and diagnostics. |
 | `ttf-material-symbols-variable` | Missing local font fallback for icon glyphs. |
+| `xdg-utils` | Default browser, file manager and folder opening for built-in shortcuts. |
+| `xdg-terminal-exec` | Open the selected terminal with Super+Enter; a terminal application must be available. |
 
 `quickshell` pulls its own Qt6 dependencies through pacman. You do **not** need to manually install every Qt library. Installing these packages does not launch Hyprland or enable RusticQ automatically.
 
-## Optional — install from Settings → Integration
+`bash scripts/install.sh` installs missing requirements and the shell together.
+Use `bash scripts/install.sh --deps-only` to prepare only these packages and
+verify Quickshell. The same manifest drives Settings → Integration. Versioned
+package checks respect compatible virtual providers such as `quickshell-git`.
+
+## Omarchy core desktop tools
+
+On Omarchy, the installer and Settings also treat the following as **core**:
+
+| Packages | Used by RusticQ |
+| --- | --- |
+| `omarchy` | Default application launchers and capture commands |
+| `folio` | File manager from shortcuts, dock and folder actions |
+| `omasnap` | Omarchy screenshot selection, annotation, clipboard and save workflow |
+| `gpu-screen-recorder`, `ffmpeg` | Omarchy recording, audio, status, stop and finalization |
+| `networkmanager`, `bluez`, `bluez-utils`, `upower` | Network, Bluetooth and battery controls |
+| `pipewire`, `wireplumber`, `pipewire-audio` | Audio server, session manager, meters and alarm playback |
+| `brightnessctl`, `wl-clipboard`, `hyprsunset` | Hardware brightness, clipboard and night light |
+| `grim`, `slurp`, `jq`, `libnotify`, `polkit` | Omarchy capture helpers, notifications and system actions |
+
+Folio and Omasnap come from the existing Omarchy repository. The installer
+reuses installed packages and never installs Omarchy onto another distribution.
+Required launcher/capture commands are checked before source installation.
+Existing services remain managed by the distribution; installing packages does
+not activate a network service or replace the running desktop session.
+
+The items below marked as network, audio, brightness, capture helpers, clipboard,
+night light, notifications or Polkit are optional on standalone Arch and promoted
+to core on Omarchy. `wf-recorder` remains a fallback for the Omarchy recording
+backend on systems that need it. Set `RUSTICQ_DESKTOP_BACKEND=standalone` when
+explicitly testing the independent Grim/Slurp/WF Recorder capture path.
+
+Shortcut recording uses native Qt key events and Quickshell 0.3.1's Wayland
+shortcut inhibitor. Extended/media key names are validated through
+`libxkbcommon.so.0`, normally already provided by the Qt/Wayland runtime. No
+Python package, privileged input reader, or automatic package installation is
+used. See [recording behavior and compositor limits](SHORTCUT-RECORDING.md).
+
+## Additional tools and standalone Arch features — Settings → Integration
 
 | Feature | Pacman packages | Notes |
 | --- | --- | --- |
@@ -24,12 +64,11 @@ The machine-readable source of truth is [`config/dependencies.json`](../config/d
 | Audio | `pipewire`, `wireplumber` | Existing desktop audio session may already provide these. |
 | Application audio meters | `pipewire-audio` (`pw-cat`) | Fallback for unnamed stream channels on Quickshell 0.3.1; samples stay in memory. |
 | Clock timer/alarm sounds | `pipewire-audio` (`pw-play`) or PulseAudio's `paplay` | Local files and synthesized presets, loop/stop and per-stream volume up to 125%; no system volume changes. |
-| Media keys | `playerctl` | App must support MPRIS. |
+| External media helpers | `playerctl` | Built-in media shortcuts use native Quickshell MPRIS; only external helper actions need playerctl. |
 | Brightness | `brightnessctl` | Supported sysfs/hardware permissions required. |
 | Screenshots | `grim`, `slurp` | Region selection uses Slurp. |
 | Screen recording | `wf-recorder`, `slurp` | Permission and Wayland capture access required. |
 | Clipboard | `wl-clipboard` | Clipboard utilities. |
-| Open folders | `xdg-utils` | Needed for certain menu actions. |
 | Update check | `pacman-contrib` | Provides `checkupdates`. |
 | Privileged system updates | `polkit` | A separate polkit agent may still be needed. |
 | Night light | `hyprsunset` | Hardware/color support varies. |
@@ -55,7 +94,8 @@ results. See [network speed test setup and behavior](NETWORK-SPEED-TEST.md).
 ```bash
 python3 scripts/rusticq-dependencies.py status
 python3 scripts/rusticq-dependencies.py missing-core
-pacman -Q quickshell hyprland python ttf-material-symbols-variable
+python3 scripts/rusticq-dependencies.py verify-core
+pacman -Q quickshell hyprland python ttf-material-symbols-variable xdg-utils xdg-terminal-exec
 ```
 
 You can also launch `bash scripts/install.sh --dry-run` without changing the system.
@@ -92,3 +132,13 @@ and `flatpak search` for configured Flatpak remotes. Separate provider chips fil
 ## RusticQ Lock Screen
 
 The native RusticQ lockscreen uses Quickshell `WlSessionLock` and `PamContext` against `/etc/pam.d/login`. It does not install or modify PAM rules or Omarchy lock configuration. Hyprlock remains optional for explicit fallback. Open Settings → Appearance → RusticQ Lock Screen or see `docs/LOCKSCREEN.md`. Omarchy's ASCII screensaver is unchanged.
+
+## Smart Audio Jack
+
+Optional HDA runtime profiles require Python 3, PolicyKit/pkexec with a desktop
+agent, the installed root-owned RusticQ helper, kernel HDA reconfiguration and
+readable `/proc/asound` codec data. Route discovery uses `pactl` (Arch: `libpulse`)
+with PipeWire/WirePlumber/pipewire-pulse. Native volume/mixer controls retain their
+existing Quickshell PipeWire dependency. `alsa-tools`/hdajackretask is useful to
+capture the initial working microphone profile. No dependency or helper is
+installed automatically. See [setup and recovery](SMART-AUDIO-JACK.md).

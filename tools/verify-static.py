@@ -95,7 +95,9 @@ for path in paths:
     if state in ['"', "'", '`', 'block']:
         problems.append(f'{path.relative_to(root)}: unterminated {state}')
     for relative in re.findall(r'^\s*import\s+"([^"\n]+)"', source, re.M):
-        if not (path.parent / relative).is_dir():
+        target = path.parent / relative
+        present = target.is_file() if relative.endswith(('.js', '.mjs')) else target.is_dir()
+        if not present:
             problems.append(f'{path.relative_to(root)}: missing import {relative}')
 for dirname in ('services', 'config'):
     for declaration in (root / dirname / 'qmldir').read_text(encoding='utf-8').splitlines():

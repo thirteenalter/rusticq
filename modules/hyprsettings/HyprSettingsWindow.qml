@@ -83,13 +83,13 @@ FloatingWindow {
             else if ((HyprlandConfigService.dirty || root.localEditorDirty) && !root.closingApproved) { event.accepted = false; closeDialog.open(); }
         }
     }
-    Shortcut { sequence: "Ctrl+F"; onActivated: { frame.focusSearch(); } }
-    Shortcut {sequence:"Ctrl+K";onActivated:frame.focusSearch()}
-    Shortcut {sequence:"Alt+Left";onActivated:if(historyIndex>0)root.navigate(history[historyIndex-1],"",historyIndex-1)}
-    Shortcut {sequence:"Alt+Right";onActivated:if(historyIndex<history.length-1)root.navigate(history[historyIndex+1],"",historyIndex+1)}
-    Shortcut { sequence: "Ctrl+R"; onActivated: if (!HyprlandConfigService.busy) HyprlandConfigService.refresh() }
-    Shortcut { sequence: "Ctrl+Return"; onActivated: if (HyprlandConfigService.dirty && !HyprlandConfigService.busy) HyprlandConfigService.preview() }
-    Shortcut { sequence: "Ctrl+W"; onActivated: { if (root.pageOperationBusy) return; if (HyprlandConfigService.dirty || root.localEditorDirty) closeDialog.open(); else { root.saveGeometry(); Store.hyprSettingsVisible=false; } } }
+    Shortcut {enabled:!Store.shortcutRecordingActive; sequence: "Ctrl+F"; onActivated: { frame.focusSearch(); } }
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Ctrl+K";onActivated:frame.focusSearch()}
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Alt+Left";onActivated:if(historyIndex>0)root.navigate(history[historyIndex-1],"",historyIndex-1)}
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Alt+Right";onActivated:if(historyIndex<history.length-1)root.navigate(history[historyIndex+1],"",historyIndex+1)}
+    Shortcut {enabled:!Store.shortcutRecordingActive; sequence: "Ctrl+R"; onActivated: if (!HyprlandConfigService.busy) HyprlandConfigService.refresh() }
+    Shortcut {enabled:!Store.shortcutRecordingActive; sequence: "Ctrl+Return"; onActivated: if (HyprlandConfigService.dirty && !HyprlandConfigService.busy) HyprlandConfigService.preview() }
+    Shortcut {enabled:!Store.shortcutRecordingActive; sequence: "Ctrl+W"; onActivated: { if (root.pageOperationBusy) return; if (HyprlandConfigService.dirty || root.localEditorDirty) closeDialog.open(); else { root.saveGeometry(); Store.hyprSettingsVisible=false; } } }
     readonly property var searchResults: {
         const q=query.trim().toLowerCase();
         return (HyprlandConfigService.state.categories || []).filter(c=>(c.label+" "+c.key+(c.key==="shortcuts"?" bind":c.key==="trackpad"?" touchpad":"")).toLowerCase().includes(q))

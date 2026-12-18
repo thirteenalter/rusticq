@@ -113,6 +113,15 @@ ShellRoot {
             const saved=SettingsStore.surfaceMaterialOverrides.dock.glass;SettingsStore.setGlassValue("glassmorphismEnabled",false,false);compare(SettingsStore.surfaceMaterialOverrides.dock.glass,saved);
             SettingsStore.save();
         }
+        function test_recorders_fill_the_real_shortcut_editors_without_applying(){
+            window.navigate("shortcuts","");wait(80);
+            const first=findChild(window.contentItem,"action-shortcut-recorder");verify(first!==null);
+            SettingsMaterial.reveal(first);wait(30);mouseClick(findChild(first,"shortcut-record-button"));verify(first.recording);
+            keyClick(Qt.Key_VolumeUp);compare(first.value,"XF86AudioRaiseVolume");verify(!first.recording);
+            const replacement=findChild(window.contentItem,"existing-shortcut-recorder");verify(replacement!==null);
+            replacement.begin();keyClick(Qt.Key_F,Qt.ControlModifier);compare(replacement.value,"CTRL + F");
+            compare(window.query,"");verify(!Store.shortcutRecordingActive);verify(!Store.shortcutConfirmVisible);
+        }
         function test_sidebar_content_stays_inside_its_hit_area(){
             window.navigate("appearance","");wait(70);
             const item=findChild(sidebar(),"settings-navigation-appearance");verify(item!==null);
@@ -163,6 +172,36 @@ ShellRoot {
                 hoverPeer.visible=true;hoverPeer.requestActivate();tryCompare(nativeWindow,"active",false);
                 compare(item.pointerHovered,false);compare(item.background.color.a,0);
             }finally{hoverPeer.visible=false;nativeWindow.requestActivate();}
+        }
+        function test_sidebar_hover_matches_actual_rows_after_wheel_scroll(){
+            const nativeWindow=window.contentItem.Window.window;
+            nativeWindow.width=1100;nativeWindow.requestActivate();tryCompare(nativeWindow,"active",true);
+            window.navigate("home","");wait(60);
+            const side=sidebar(),scroll=findChild(side,"settings-sidebar-scroll");
+            const handler=findChild(side,"settings-navigation-hover");
+            compare(handler.parent,scroll,"The hover handler must stay on the stationary viewport");
+            function expectedAt(point){
+                for(const page of side.categories){
+                    const item=findChild(side,"settings-navigation-"+page.key),top=item.mapToItem(scroll,0,0);
+                    if(point.x>=top.x && point.x<top.x+item.width && point.y>=top.y && point.y<top.y+item.height)return page.key;
+                }
+                return "";
+            }
+            for(const width of [1100,800]){
+                nativeWindow.width=width;scroll.contentItem.contentY=0;wait(60);
+                const point=Qt.point(scroll.width/2,scroll.height/2);
+                mouseMove(scroll,point.x,point.y);wait(30);
+                compare(side.hoveredKey,expectedAt(point));
+                for(const direction of [-120,-120,-120,120,120]){
+                    const before=scroll.contentItem.contentY;
+                    mouseWheel(scroll,point.x,point.y,0,direction);
+                    tryVerify(()=>scroll.contentItem.contentY!==before,1000);
+                    wait(120);
+                    const expected=expectedAt(point);
+                    if(side.hoveredKey!==expected)console.error("Wheel hover offset="+scroll.contentItem.contentY+": got "+side.hoveredKey+", expected "+expected);
+                    compare(side.hoveredKey,expected);
+                }
+            }
         }
         function test_z_capture_suite(){
             Store.settingsBlurActive=true;window.contentItem.Window.window.width=1100;window.contentItem.Window.window.height=760;

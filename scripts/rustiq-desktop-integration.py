@@ -6,6 +6,7 @@ confirmation from the UI and a matching CLI token. Only known Omarchy Quattro
 configuration signatures are edited; unexpected formats fail closed.
 """
 import argparse
+import ctypes
 import time
 import hashlib
 import json
@@ -160,7 +161,16 @@ for bar_key, keys in BAR_ACTIONS.items():
         if action["key"] in keys:
             action.setdefault("bar_keys", []).append(bar_key)
 
+BUNDLED_PROFILE = json.loads((Path(__file__).resolve().parent.parent / 'config/shortcut-defaults.json').read_text(encoding='utf-8'))
+for binding in BUNDLED_PROFILE['bindings']:
+    entry = next((item for item in ACTION_CATALOG if item['key'] == binding['action']), None)
+    if entry is None:
+        entry = {'key': binding['action'], 'name': binding['name'], 'category': binding['category']}
+        ACTION_CATALOG.append(entry)
+    entry['default_key'] = binding['key']
+
 ACTIONS = {entry["key"]: entry["name"] for entry in ACTION_CATALOG}
+DEFAULT_BINDINGS = {entry['action']: entry for entry in BUNDLED_PROFILE['bindings']}
 
 ROOT = Path(__file__).resolve().parent.parent
 HOME = Path.home()
@@ -170,6 +180,14 @@ DATA = Path(os.environ.get('XDG_DATA_HOME') or HOME / '.local/share') / 'rusticq
 HYPR = CONFIG / 'hypr'
 BINDINGS = HYPR / 'bindings.lua'
 MAIN = HYPR / 'hyprland.lua'
+SHORTCUT_FORMAT = 'lua'
+if not MAIN.is_file() and (HYPR / 'hyprland.conf').is_file():
+    MAIN = HYPR / 'hyprland.conf'
+    BINDINGS = MAIN
+    SHORTCUT_FORMAT = 'conf'
+    START, END = '# BEGIN ' + SENTINEL, '# END ' + SENTINEL
+elif MAIN.is_file() and 'default.hypr.omarchy' not in MAIN.read_text() and not re.search(r'''require\(["']hypr\.bindings["']\)''', MAIN.read_text()):
+    BINDINGS = MAIN
 DEFAULT_AUTOSTART = Path(os.environ.get('OMARCHY_PATH') or '/usr/share/omarchy') / 'default/hypr/autostart.lua'
 META = STATE / 'manifest.json'
 SHORTCUTS = STATE / 'shortcuts.json'
@@ -237,21 +255,116 @@ def remove_block(text):
 
 
 def validate_key(key):
-    parts = [p.strip().upper() for p in key.split('+')]
+    parts = [p.strip() for p in key.split('+')]
     modifiers = {'SUPER', 'CTRL', 'ALT', 'SHIFT'}
     named = {'SPACE', 'RETURN', 'ENTER', 'ESCAPE', 'TAB', 'PRINT', 'BACKSPACE'}
-    if len(parts) < 2 or len(parts) > 5 or len(set(parts[:-1])) != len(parts[:-1]):
+    prefixes = [p.upper() for p in parts[:-1]]
+    if not 1 <= len(parts) <= 5 or len(set(prefixes)) != len(prefixes):
         raise ValueError('Use a shortcut such as SUPER + SHIFT + R')
-    if any(p not in modifiers for p in parts[:-1]) or not parts[0] or not parts[-1]:
+    if any(p not in modifiers for p in prefixes) or not parts[0] or not parts[-1]:
         raise ValueError('Allowed modifiers: SUPER, CTRL, ALT, SHIFT')
-    terminal = parts[-1]
-    if not (re.fullmatch(r'[A-Z0-9]', terminal) or terminal in named or re.fullmatch(r'F(?:[1-9]|1[0-2])', terminal)):
-        raise ValueError('Unsupported key: use A–Z, 0–9, F1–F12, SPACE, ENTER, ESCAPE, TAB, PRINT')
-    if terminal in modifiers or len(set(parts)) != len(parts):
+    terminal = parts[-1].upper()
+    if terminal in modifiers:
         raise ValueError('A modifier cannot be used as the final key')
+    if re.fullmatch(r'CODE:[0-9]{1,3}', terminal) and 8 <= int(terminal[5:]) <= 255:
+        terminal = terminal.lower()
+    elif not (re.fullmatch(r'[A-Z0-9]', terminal) or terminal in named or re.fullmatch(r'F(?:[1-9]|[12][0-9]|3[0-5])', terminal)):
+        raw=parts[-1]
+        if not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]{0,79}',raw):
+            raise ValueError('Invalid key symbol. Record the key or select a media key.')
+        try:
+            xkb=ctypes.CDLL('libxkbcommon.so.0')
+            xkb.xkb_keysym_from_name.argtypes=[ctypes.c_char_p,ctypes.c_int]
+            xkb.xkb_keysym_from_name.restype=ctypes.c_uint32
+            xkb.xkb_keysym_get_name.argtypes=[ctypes.c_uint32,ctypes.c_char_p,ctypes.c_size_t]
+            xkb.xkb_keysym_get_name.restype=ctypes.c_int
+            symbol=xkb.xkb_keysym_from_name(raw.encode('ascii'),1)
+            output=ctypes.create_string_buffer(96)
+            if not symbol or xkb.xkb_keysym_get_name(symbol,output,len(output))<=0:
+                raise ValueError('Unknown key symbol: '+raw)
+            terminal=output.value.decode('ascii')
+        except (OSError,AttributeError) as error:
+            raise ValueError('libxkbcommon is required to validate media and extended keys.') from error
     # SUPER + ESCAPE may be reassigned with explicit GUI confirmation.
     # Source lines and all historical backups remain available for recovery.
-    return ' + '.join(parts[:-1] + [terminal])
+    return ' + '.join(prefixes + [terminal])
+
+
+def key_identity(key):
+    """Hyprland treats modifier order and Enter/Return aliases identically."""
+    parts = validate_key(key).split(' + ')
+    symbol = parts[-1].upper()
+    if symbol == 'ENTER':
+        symbol = 'RETURN'
+    # Omarchy binds the number row and resize keys by physical keycode.
+    aliases = {**{'CODE:' + str(n + 9): str(n % 10) for n in range(1, 11)},
+               'CODE:20': 'MINUS', 'CODE:21': 'EQUAL'}
+    symbol = aliases.get(symbol, symbol)
+    return tuple(sorted(parts[:-1])) + (symbol,)
+
+
+def default_mapping():
+    mapping, seen = {}, set()
+    for entry in BUNDLED_PROFILE['bindings']:
+        action, key = entry['action'], entry['key']
+        identity = key_identity(key)
+        if action not in ACTIONS or action in mapping or identity in seen or validate_key(key) != key:
+            raise ValueError('Invalid or duplicate shortcut in bundled RusticQ defaults: ' + action)
+        mapping[action] = key
+        seen.add(identity)
+    return mapping
+
+
+def plan_default_shortcuts(reset=False):
+    current, remaps = load_shortcuts(), load_remaps()
+    mapping = {} if reset else dict(current)
+    remaining_remaps = {} if reset else remaps
+    occupied = {key_identity(key) for key in mapping.values()}
+    occupied.update(key_identity(r[field]) for r in remaining_remaps.values() for field in ('from', 'to'))
+    if not reset:
+        source = read_file(BINDINGS)
+        if START in source:
+            source = remove_block(source)
+        for match in re.finditer(r'''(?m)^\s*(?:o\.(?:bind|rebind)|hl\.bind)\s*\(\s*(["'])(.*?)\1''', source):
+            try:
+                occupied.add(key_identity(match.group(2)))
+            except ValueError:
+                pass  # Dynamic/mouse bindings remain outside this key profile.
+        if SHORTCUT_FORMAT == 'conf':
+            for match in re.finditer(r'(?m)^\s*bind[a-z]*\s*=\s*([^,]*),\s*([^,]+),', source):
+                try:
+                    occupied.add(key_identity(' + '.join(match[1].split() + [match[2].strip()])))
+                except ValueError:
+                    pass
+    added, skipped = [], []
+    for action, key in default_mapping().items():
+        if action in mapping:
+            continue
+        if key_identity(key) in occupied:
+            skipped.append({'action': action, 'key': key})
+            continue
+        mapping[action] = key
+        occupied.add(key_identity(key))
+        added.append(action)
+    return mapping, remaining_remaps, added, skipped
+
+
+def shortcut_defaults():
+    current = load_shortcuts()
+    _mapping, _remaps, added, skipped = plan_default_shortcuts()
+    conflicts = {item['action'] for item in skipped}
+    entries = []
+    for action, key in default_mapping().items():
+        active = current.get(action, '')
+        state = ('default' if key_identity(active) == key_identity(key) else 'custom') if active else ('conflict' if action in conflicts else 'missing')
+        entries.append({'action': action, 'key': key, 'name': ACTIONS[action],
+                        'category': next(item['category'] for item in ACTION_CATALOG if item['key'] == action),
+                        'current_key': active, 'state': state})
+    return {'id': BUNDLED_PROFILE['id'], 'name': BUNDLED_PROFILE['name'],
+            'version': BUNDLED_PROFILE['version'], 'count': len(entries), 'entries': entries,
+            'matching': sum(item['state'] == 'default' for item in entries),
+            'customized': sum(item['state'] == 'custom' for item in entries),
+            'available': len(added), 'conflicts': skipped}
 
 
 def check_require(contents):
@@ -875,13 +988,18 @@ def source_binding(file, line, expected_hash):
             'original_line': raw, 'from': old, 'label': label, 'command': cmd}
 
 
-def write_shortcuts(mapping, previous_content, remaps=None):
+def write_shortcuts(mapping, previous_content, remaps=None, target_shell=None):
     if remaps is None:
         remaps = load_remaps()
     base_content = remove_block(previous_content) if START in previous_content else previous_content
-    target_shell = DATA if META.is_file() else ROOT
+    if target_shell is None:
+        target_shell = DATA if META.is_file() else ROOT
+    if SHORTCUT_FORMAT == 'conf':
+        return write_conf_shortcuts(mapping, base_content, target_shell, remaps)
     unbinds, binds = [], []
     def unbind(key):
+        if key.split(' + ')[-1] == 'ENTER':
+            key = ' + '.join(key.split(' + ')[:-1] + ['RETURN'])
         if key not in unbinds:
             unbinds.append(key)
     # Omarchy Quattro variants disagree on whether o.rebind exists. The
@@ -897,11 +1015,27 @@ def write_shortcuts(mapping, previous_content, remaps=None):
             continue
         combo = mapping[act]
         unbind(combo)
-        command = 'quickshell ipc -p ' + shlex.quote(str(target_shell)) + ' call rusticq dispatch ' + shlex.quote(act)
-        binds.append('o.bind(' + json.dumps(combo) + ', ' + json.dumps('RusticQ ' + ACTIONS[act]) + ', ' + json.dumps(command) + ')')
+        default = DEFAULT_BINDINGS.get(act, {})
+        binding_combo = combo
+        if binding_combo.split(' + ')[-1] == 'ENTER':
+            binding_combo = ' + '.join(binding_combo.split(' + ')[:-1] + ['RETURN'])
+        if default.get('keycode') and key_identity(combo) == key_identity(default['key']):
+            binding_combo = ' + '.join(combo.split(' + ')[:-1] + ['code:' + str(default['keycode'])])
+            unbind(binding_combo)
+        if 'lua' in default:
+            # Native window/workspace actions continue working if the shell is
+            # restarting. Workspace helpers retain Omarchy's per-monitor IDs.
+            handler = default['lua']
+        else:
+            command = 'quickshell ipc -p ' + shlex.quote(str(target_shell)) + ' call rusticq dispatch ' + shlex.quote(default.get('ipc', act))
+            handler = json.dumps(command)
+        flags = default.get('flags', {})
+        options = ', { ' + ', '.join(name + ' = true' for name in ('locked', 'repeating') if flags.get(name)) + ' }' if flags else ''
+        binds.append('o.bind(' + json.dumps(binding_combo) + ', ' + json.dumps('RusticQ ' + ACTIONS[act]) + ', ' + handler + options + ')')
     lines = ['hl.unbind(' + json.dumps(k) + ')' for k in unbinds] + binds
     if lines:
-        return append_block(base_content, '\n'.join(lines))
+        adapter = (Path(__file__).resolve().parent / 'rusticq-bindings.lua').read_text()
+        return append_block(base_content, 'do\n' + adapter + '\n' + '\n'.join(lines) + '\nend')
     # Preserve the exact original ending/blank lines when the user hasn't
     # edited the underlying bindings between first install and final revert.
     original_backup = STATE / 'shortcut-original.txt'
@@ -912,16 +1046,49 @@ def write_shortcuts(mapping, previous_content, remaps=None):
     return base_content
 
 
+def write_conf_shortcuts(mapping, base_content, target_shell, remaps):
+    if remaps:
+        raise ValueError('Lua source remaps cannot be applied to a Hyprland conf file.')
+    lines = []
+    for action, key in mapping.items():
+        entry = DEFAULT_BINDINGS.get(action, {})
+        parts = validate_key(key).split(' + ')
+        symbol = 'RETURN' if parts[-1] == 'ENTER' else parts[-1]
+        if entry.get('keycode') and key_identity(key) == key_identity(entry['key']):
+            symbol = 'code:' + str(entry['keycode'])
+        chord = ' '.join(parts[:-1]) + ', ' + symbol
+        lines.append('unbind = ' + chord)
+        if symbol != parts[-1]:
+            lines.append('unbind = ' + ' '.join(parts[:-1]) + ', ' + parts[-1])
+        flags = entry.get('flags', {})
+        kind = 'bindd' + ('e' if flags.get('repeating') else '') + ('l' if flags.get('locked') else '')
+        if entry.get('workspace'):
+            slot = entry['workspace']
+            commands = [('exec', shlex.join(['python3', str(target_shell / 'scripts/rusticq-workspaces.py'), slot['mode'], str(slot['slot'])]))]
+        elif entry.get('conf'):
+            commands = entry['conf']
+        else:
+            commands = [('exec', 'quickshell ipc -p ' + shlex.quote(str(target_shell)) + ' call rusticq dispatch ' + shlex.quote(entry.get('ipc', action)))]
+        for dispatcher, argument in commands:
+            lines.append(kind + ' = ' + chord + ', RusticQ ' + ACTIONS[action].replace(',', ' ') + ', ' + dispatcher + ', ' + argument)
+    if lines:
+        return append_block(base_content, '\n'.join(lines))
+    original = STATE / 'shortcut-original.txt'
+    if original.is_file() and original.read_text().rstrip('\n') == base_content.rstrip('\n'):
+        return original.read_text()
+    return base_content
+
+
 def remap_binding(file, line, source_hash, key):
     item = source_binding(file, line, source_hash)
     dest = validate_key(key)
-    if dest == item['from']:
+    if key_identity(dest) == key_identity(item['from']):
         raise ValueError('Choose a different combination or use Revert to restore original.')
     map_ = load_shortcuts()
     others = load_remaps()
-    if dest in map_.values() or any(r['to'] == dest for ident, r in others.items() if ident != item['id']):
+    if any(key_identity(key) == key_identity(dest) for key in map_.values()) or any(key_identity(r['to']) == key_identity(dest) for ident, r in others.items() if ident != item['id']):
         raise ValueError('Combination already managed by RusticQ. Revert the other override first.')
-    if item['from'] in map_.values() or any(r['from'] == item['from'] for ident, r in others.items() if ident != item['id']):
+    if any(key_identity(key) == key_identity(item['from']) for key in map_.values()) or any(key_identity(r['from']) == key_identity(item['from']) for ident, r in others.items() if ident != item['id']):
         raise ValueError('Source combination already overridden by RusticQ.')
     updated_map = dict(others)
     item['to'] = dest
@@ -984,9 +1151,9 @@ def apply_keybinding(combo, action):
         raise ValueError('Unsupported shortcut action')
     key = validate_key(combo)
     old_map = load_shortcuts()
-    if any(r['to'] == key or r['from'] == key for r in load_remaps().values()):
+    if any(key_identity(r['to']) == key_identity(key) or key_identity(r['from']) == key_identity(key) for r in load_remaps().values()):
         raise ValueError('Combination is already managed by a remapped Omarchy binding.')
-    if any(k == key and a != action for a, k in old_map.items()):
+    if any(key_identity(k) == key_identity(key) and a != action for a, k in old_map.items()):
         raise ValueError('Key already used by another RusticQ action. Restore that action first.')
     content = read_file(BINDINGS)
     if old_map and START not in content:
@@ -1016,6 +1183,44 @@ def apply_keybinding(combo, action):
     save_atomic(SHORTCUTS, json.dumps(mapping, indent=2) + '\n')
     save_atomic(SHORTCUT_BACKUPS, json.dumps(new_backups, indent=2) + '\n')
     return {'ok': True, 'message': f'{key} → {ACTIONS[action]}. Original lines backed up. ' + reload_message, 'shortcut': key, 'action': action, **archive}
+
+
+def apply_shortcut_defaults(token, reset=False):
+    expected = 'RESET RUSTICQ DEFAULTS' if reset else 'APPLY RUSTICQ DEFAULTS'
+    if token != expected:
+        raise ValueError('Confirm ' + expected + ' before applying the shortcut profile.')
+    read_file(MAIN, required=True)
+    old_mapping, old_remaps = load_shortcuts(), load_remaps()
+    mapping, remaps, added, skipped = plan_default_shortcuts(reset)
+    content = read_file(BINDINGS)
+    if bool(old_mapping or old_remaps) != (START in content):
+        raise ValueError('Shortcut records and Lua markers disagree. Recover the previous metadata first.')
+    updated = write_shortcuts(mapping, content, remaps)
+    if mapping == old_mapping and remaps == old_remaps and updated == content:
+        return {'ok': True, 'message': 'No missing defaults can be added; custom shortcuts retained.',
+                'added': 0, 'skipped': skipped}
+    archive = backup_before_shortcut_change('shortcut-defaults-reset' if reset else 'shortcut-defaults')
+    original_backup = STATE / 'shortcut-original.txt'
+    if not original_backup.exists():
+        save_atomic(original_backup, remove_block(content) if START in content else content)
+    # Commit the map and Lua together. Restore metadata before reloading the
+    # previous bindings if validation or any write fails.
+    previous = {path: read_file(path) if path.exists() else None for path in (SHORTCUTS, REMAPS)}
+    try:
+        save_atomic(BINDINGS, updated)
+        save_atomic(SHORTCUTS, json.dumps(mapping, indent=2) + '\n')
+        save_atomic(REMAPS, json.dumps(remaps, indent=2) + '\n')
+        message = run_hypr_reload()
+    except Exception as error:
+        for path, contents in previous.items():
+            if contents is None:
+                if path.exists(): path.unlink()
+            else:
+                save_atomic(path, contents)
+        restore_bindings_after_rejected_reload(content, error)
+    return {'ok': True, 'message': 'RusticQ Default applied: ' + str(len(added)) +
+            ' shortcuts added; ' + str(len(skipped)) + ' occupied keys skipped. ' + message,
+            'added': len(added), 'skipped': skipped, **archive}
 
 
 def restore_shortcut(action=None):
@@ -1198,17 +1403,20 @@ def _enable_permanent(token):
     patched_autostart = original_autostart.replace(needle, 'hl.exec_cmd(' + json.dumps(shlex.quote(str(STARTER))) + ')', 1)
     preload = 'package.preload["default.hypr.autostart"] = function()\n  dofile(' + json.dumps(str(SHIM)) + ')\n  return true\nend'
     new_main = current_main.replace('require("default.hypr.omarchy")', managed_block(preload) + 'require("default.hypr.omarchy")', 1)
-    # Existing RusticQ bindings must be repointed at the stable installed copy.
+    # New installs ship the RusticQ profile. Existing managed choices survive
+    # reinstall/update; users can add missing defaults from either Settings UI.
     original_bindings = read_file(BINDINGS)
-    installed_bindings = original_bindings
-    if START in original_bindings:
-        old_cmd = 'quickshell ipc -p ' + shlex.quote(str(ROOT)) + ' call rusticq '
-        new_cmd = 'quickshell ipc -p ' + shlex.quote(str(DATA)) + ' call rusticq '
-        # json.dumps quotes plain no-space paths unchanged; fail instead of leaving
-        # a broken shortcut when an unexpected representation is present.
-        if old_cmd not in original_bindings:
-            raise ValueError('Managed shortcut format is unknown; restore shortcut before installing.')
-        installed_bindings = original_bindings.replace(old_cmd, new_cmd)
+    existing_shortcuts, existing_remaps = load_shortcuts(), load_remaps()
+    if bool(existing_shortcuts or existing_remaps) != (START in original_bindings):
+        raise ValueError('Shortcut records and Lua markers disagree. Recover the previous metadata first.')
+    seed_defaults = not existing_shortcuts and not existing_remaps
+    installed_shortcuts = plan_default_shortcuts()[0] if seed_defaults else existing_shortcuts
+    installed_bindings = write_shortcuts(installed_shortcuts, original_bindings, existing_remaps, target_shell=DATA)
+    shortcut_record = read_file(SHORTCUTS) if SHORTCUTS.exists() else None
+    if seed_defaults:
+        backup_before_shortcut_change('shortcut-defaults-install')
+        if not (STATE / 'shortcut-original.txt').exists():
+            save_atomic(STATE / 'shortcut-original.txt', original_bindings)
     metadata = {'version': 1, 'backup': originals, 'main_applied_hash': digest(new_main), 'omarchy_autostart_source_hash': digest(original_autostart), 'installed_shell': str(DATA)}
     try:
         parked = park_unmanaged_leftovers()
@@ -1221,6 +1429,8 @@ def _enable_permanent(token):
         save_atomic(MAIN, new_main)
         if installed_bindings != original_bindings:
             save_atomic(BINDINGS, installed_bindings)
+        if seed_defaults:
+            save_atomic(SHORTCUTS, json.dumps(installed_shortcuts, indent=2) + '\n')
         record_install_progress('enable', 92, 'Hyprland user configuration updated')
         metadata['bindings_modified'] = installed_bindings != original_bindings
         save_atomic(META, json.dumps(metadata, indent=2) + '\n')
@@ -1230,6 +1440,11 @@ def _enable_permanent(token):
         save_atomic(MAIN, current_main)
         if read_file(BINDINGS) != original_bindings:
             save_atomic(BINDINGS, original_bindings)
+        if seed_defaults:
+            if shortcut_record is None:
+                if SHORTCUTS.exists(): SHORTCUTS.unlink()
+            else:
+                save_atomic(SHORTCUTS, shortcut_record)
         if META.exists(): META.unlink()
         for path in (STARTER, SHIM):
             if path.exists(): path.unlink()
@@ -1472,16 +1687,17 @@ def reinstall_readiness():
 def status():
     manifest = load_meta()
     bindings = read_file(BINDINGS)
-    return {'ok': True, 'permanent': bool(manifest), 'shortcut_managed': START in bindings, 'shortcuts': load_shortcuts(), 'shortcut_backups': load_shortcut_backups(), 'shortcut_archives': shortcut_archive_status(), 'remaps': load_remaps(), 'backup_dir': str(STATE / 'backup'), 'omarchy_backup_ready': backup_health()['ok'], 'backup_health': backup_health(),
+    return {'ok': True, 'permanent': bool(manifest), 'shortcut_format': SHORTCUT_FORMAT, 'bindings_path': str(BINDINGS), 'shortcut_managed': START in bindings, 'shortcuts': load_shortcuts(), 'shortcut_defaults': shortcut_defaults(), 'shortcut_backups': load_shortcut_backups(), 'shortcut_archives': shortcut_archive_status(), 'remaps': load_remaps(), 'backup_dir': str(STATE / 'backup'), 'omarchy_backup_ready': backup_health()['ok'], 'backup_health': backup_health(),
             'installed_shell': str(DATA), 'omarchy_source': str(DEFAULT_AUTOSTART), 'compatibility': preview(), 'integration': integration_report(), 'reinstall': reinstall_readiness()}
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('operation', choices=['status', 'integration-progress', 'preview', 'bindings', 'actions', 'shortcut', 'shortcut-revert', 'remap', 'remap-revert', 'backup-omarchy', 'verify-backup', 'verify-shortcut-backups', 'create-shortcut-backup', 'list-shortcut-backups', 'enable', 'revert'])
+    parser.add_argument('operation', choices=['status', 'integration-progress', 'preview', 'bindings', 'actions', 'shortcut-defaults', 'apply-shortcut-defaults', 'shortcut', 'shortcut-revert', 'remap', 'remap-revert', 'backup-omarchy', 'verify-backup', 'verify-shortcut-backups', 'create-shortcut-backup', 'list-shortcut-backups', 'enable', 'revert'])
     parser.add_argument('--key', default='SUPER + SHIFT + R')
     parser.add_argument('--action', default='settings', choices=list(ACTIONS))
     parser.add_argument('--all', action='store_true', help='Revert all RusticQ action shortcuts')
+    parser.add_argument('--reset', action='store_true', help='Replace all managed shortcuts/remaps with RusticQ defaults')
     parser.add_argument('--file', default='')
     parser.add_argument('--line', type=int, default=0)
     parser.add_argument('--hash', dest='source_hash', default='')
@@ -1495,6 +1711,8 @@ def main():
             'preview': preview,
             'bindings': catalogue,
             'actions': actions_catalogue,
+            'shortcut-defaults': lambda: dict(ok=True, defaults=shortcut_defaults()),
+            'apply-shortcut-defaults': lambda: apply_shortcut_defaults(args.confirm, args.reset),
             'shortcut': lambda: apply_keybinding(args.key, args.action),
             'shortcut-revert': lambda: restore_shortcut(None if args.all else args.action),
             'remap': lambda: remap_binding(args.file, args.line, args.source_hash, args.key),

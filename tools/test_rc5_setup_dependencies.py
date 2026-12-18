@@ -31,9 +31,39 @@ class SetupTests(unittest.TestCase):
         with patch.object(deps, "is_installed", return_value=False):
             with patch.object(deps.shutil, "which", return_value=None):
                 result = deps.status()
-        self.assertEqual(result["missing_core"], 4)
-        self.assertEqual(result["missing_optional"], len(deps.catalogue()) - 4)
-        self.assertEqual(len(result["items"]), len(deps.catalogue()))
+        self.assertEqual(result["missing_core"], sum(item['group'] == 'core' for item in result['items']))
+        self.assertEqual(result["missing_optional"], sum(item['group'] == 'optional' for item in result['items']))
+        self.assertEqual(len(result["items"]), result['missing_core'] + result['missing_optional'])
+
+    def test_rusticq_standard_is_independent_of_omarchy(self):
+        standard = deps.catalogue()
+        for dep_id in ('desktop-files', 'desktop-screenshot', 'desktop-record',
+                       'network', 'audio', 'clipboard', 'brightness', 'region'):
+            self.assertEqual(standard[dep_id]['group'], 'core')
+        self.assertNotIn('omarchy-runtime', standard)
+        self.assertTrue(all(entry['package'] != 'omarchy' for entry in standard.values()))
+        self.assertEqual(standard['desktop-files']['source']['version'], '0.8.7')
+
+    def test_quickshell_minimum_is_used_for_provider_checks(self):
+        with patch.object(deps, 'is_installed', return_value=False) as query:
+            deps.status()
+        self.assertIn(unittest.mock.call('quickshell>=0.3.1'), query.call_args_list)
+
+    def test_verify_core_rejects_old_runtime(self):
+        result = subprocess.CompletedProcess(['qs', '--version'], 0, stdout='Quickshell 0.3.0', stderr='')
+        with patch.object(deps, 'is_installed', return_value=True), \
+                patch.object(deps.shutil, 'which', return_value='/mock/qs'), patch.object(deps.subprocess, 'run', return_value=result):
+            with self.assertRaisesRegex(RuntimeError, 'too old'):
+                deps.verify_core()
+
+    def test_deps_only_dry_run_and_invalid_combination(self):
+        result = subprocess.run(['bash', str(ROOT / 'scripts/install.sh'), '--deps-only', '--dry-run'],
+                                capture_output=True, text=True, check=True)
+        self.assertIn('required dependencies only', result.stdout)
+        self.assertIn('xdg-terminal-exec', result.stdout)
+        rejected = subprocess.run(['bash', str(ROOT / 'scripts/install.sh'), '--deps-only', '--skip-deps'],
+                                  capture_output=True, text=True)
+        self.assertEqual(rejected.returncode, 2)
 
     def test_gui_requires_confirmation_and_allowlist(self):
         with self.assertRaises(ValueError):

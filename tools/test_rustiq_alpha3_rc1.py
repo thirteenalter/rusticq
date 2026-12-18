@@ -46,7 +46,7 @@ assert proc.returncode==2
 with tempfile.TemporaryDirectory() as t:
     tmp=Path(t); binpath=tmp/'bin'; binpath.mkdir(); pic=tmp/'Pictures'
     shim=binpath/'grim'; shim.write_text('#!/bin/sh\nprintf "%s\\n" "$@" >> "$MOCK_LOG"\ntouch "$1"\n'); shim.chmod(0o755)
-    env=dict(os.environ,PATH=str(binpath)+':'+os.environ['PATH'],XDG_PICTURES_DIR=str(pic),MOCK_LOG=str(tmp/'log'))
+    env=dict(os.environ,PATH=str(binpath)+':'+os.environ['PATH'],XDG_PICTURES_DIR=str(pic),MOCK_LOG=str(tmp/'log'),RUSTICQ_CAPTURE_BACKEND='grim')
     result=subprocess.run(['sh', str(root/'scripts/rustiq-capture.sh'), 'full'], env=env, capture_output=True)
     assert result.returncode==0, result.stderr
     assert list((pic/'Screenshots').glob('rustiq-*.png'))

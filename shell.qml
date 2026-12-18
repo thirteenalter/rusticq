@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Hyprland
+import Quickshell.Services.Mpris
 import "config"
 import "components"
 import "modules/main"
@@ -31,6 +32,19 @@ ShellRoot {
     function dispatchShortcut(action) {
         const screen = focusedScreen();
         const screenName = screen ? screen.name : "";
+        if (action.indexOf("media-") === 0) {
+            const player = Mpris.players.values.find(item => item.isPlaying) || Mpris.players.values[0] || null;
+            if (!player) return;
+            if (action === "media-play-pause" && player.canTogglePlaying) player.togglePlaying();
+            if (action === "media-next" && player.canGoNext) player.next();
+            if (action === "media-previous" && player.canGoPrevious) player.previous();
+            return;
+        }
+        if (action === "record-toggle") { ScreenRecorder.action("toggle"); return; }
+        if (action === "app-editor") {
+            Quickshell.execDetached(["sh", Quickshell.shellPath("scripts/rustiq-menu-action.sh"), "app-editor"]);
+            return;
+        }
         if (action.indexOf("osd-") === 0) {
             const osdAction = action.substring(4);
             if (["volume-up", "volume-down", "volume-mute", "microphone-mute", "brightness-up", "brightness-down", "keyboard-up", "keyboard-down", "touchpad-toggle", "touchpad-on", "touchpad-off"].indexOf(osdAction) >= 0)
@@ -116,8 +130,10 @@ ShellRoot {
             }
             return;
         }
-        if (action === "dock-files") { Quickshell.execDetached(["sh", "-c", "xdg-open \"$HOME\""]); return; }
-        if (action === "dock-browser") { Quickshell.execDetached(["xdg-open", "https://www.google.com"]); return; }
+        if (action === "dock-files" || action === "dock-browser") {
+            Quickshell.execDetached(["sh", Quickshell.shellPath("scripts/rustiq-menu-action.sh"), action]);
+            return;
+        }
     }
     // Keep older, saved RC4 shortcuts functioning alongside v3's dispatch action.
     IpcHandler {

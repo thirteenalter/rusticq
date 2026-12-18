@@ -1,0 +1,60 @@
+  INFO: Launching config: "/tmp/rusticq-key-recorder-mbl_sry0/shell.qml"
+  INFO: Shell ID: "bd12cbcf45f61fc31523e77ab5384764" Path ID "bd12cbcf45f61fc31523e77ab5384764"
+  INFO: Saving logs to "/tmp/rusticq-key-recorder-mbl_sry0/quickshell/by-id/w4hrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-key-recorder-mbl_sry0/quickshell/by-id/w4hrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-key-recorder-mbl_sry0/home/.config/aether/theme/colors.toml failed: File does not exist.
+  WARN: This plugin does not support setting window masks
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ DEBUG qml: RECORDER TEST test_cancel_and_single_recorder_ownership failed=false
+ DEBUG qml: RECORDER TEST test_choose_media_key_without_typing failed=false
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ DEBUG qml: RECORDER TEST test_modifiers_function_navigation_and_punctuation failed=false
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_MicMute
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_MonBrightnessUp
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_MonBrightnessDown
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_KeyboardBrightnessUp
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_KeyboardBrightnessDown
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_KeyboardLightOnOff
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_MediaPause
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_MediaTogglePlayPause
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_TouchpadToggle
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_TouchpadOn
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_TouchpadOff
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_Sleep
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+  WARN: keyToAscii Unhandled key code Qt::Key_WLAN
+ DEBUG qml: RECORDER TEST test_record_actual_media_key_events failed=false
+  WARN: QQuickItem: Cannot set activeFocusOnTab to false once item is the active focus item.
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ DEBUG qml: RECORDER TEST test_record_and_cancel_buttons_and_timeout failed=false
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ DEBUG qml: RECORDER TEST test_releasing_key_records_once failed=false
+ DEBUG qml: RECORDER RESULTS 7 passed, 0 failed
+Shortcut capture and native XKB key validation passed; no bindings applied.

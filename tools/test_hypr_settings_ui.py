@@ -93,6 +93,12 @@ ShellRoot {
             verify(!HyprlandConfigService.busy); compare(HyprlandConfigService.previewToken,"");
             HyprlandConfigService.discard(); verify(!HyprlandConfigService.dirty);
         }
+        function test_shortcut_recorder_captures_close_combination_without_closing() {
+            studio.switchPage("shortcuts","");wait(80);
+            const recorder=findChild(studio.contentItem,"action-shortcut-recorder");verify(recorder!==null);
+            recorder.begin();keyClick(Qt.Key_W,Qt.ControlModifier);
+            compare(recorder.value,"CTRL + W");verify(Store.hyprSettingsVisible);verify(!Store.shortcutRecordingActive);
+        }
         function test_sidebar_hover_and_content_are_scoped_to_the_row() {
             studio.switchPage("overview","");wait(60);
             const nativeWindow=studio.contentItem.Window.window,oldWidth=nativeWindow.width;
@@ -110,6 +116,18 @@ ShellRoot {
                 mouseMove(studio.contentItem,side.width+40,200);mouseMove(item);tryCompare(item,"pointerHovered",true);
                 mouseMove(studio.contentItem,side.width+40,200);tryCompare(item,"pointerHovered",false);compare(item.background.color.a,0);
                 const selected=findChild(side,"settings-navigation-overview");compare(selected.selected,true);verify(selected.background.color.a>0);
+                const point=Qt.point(scroll.width/2,scroll.height/2);
+                mouseMove(scroll,point.x,point.y);
+                for(const direction of [-120,120,-120,120]){
+                    const before=scroll.contentItem.contentY;mouseWheel(scroll,point.x,point.y,0,direction);
+                    tryVerify(()=>scroll.contentItem.contentY!==before,1000);wait(100);
+                    let expected="";
+                    for(const page of side.categories){
+                        const control=findChild(side,"settings-navigation-"+page.key),top=control.mapToItem(scroll,0,0);
+                        if(point.x>=top.x && point.x<top.x+control.width && point.y>=top.y && point.y<top.y+control.height){expected=page.key;break;}
+                    }
+                    compare(side.hoveredKey,expected);
+                }
             }
             nativeWindow.width=oldWidth;
         }

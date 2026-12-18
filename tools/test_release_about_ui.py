@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise About history and manifest error recovery in isolated Quickshell 0.3.1."""
+"""Exercise About history and manifest error recovery in isolated Quickshell."""
 import json
 import os
 from pathlib import Path
@@ -24,6 +24,9 @@ ShellRoot {
     property var picker: null
     property bool inspectedPopup: false
     readonly property bool recovery: Quickshell.env("RUSTICQ_RELEASE_TEST_RECOVERY") === "1"
+    readonly property string expectedTag: Quickshell.env("RUSTICQ_RELEASE_TEST_TAG")
+    readonly property string expectedName: Quickshell.env("RUSTICQ_RELEASE_TEST_NAME")
+    readonly property int expectedCount: Number(Quickshell.env("RUSTICQ_RELEASE_TEST_COUNT"))
 
     function check(value, message) {
         if (!value) {
@@ -82,10 +85,11 @@ ShellRoot {
             }
             if (ReleaseInfo.loading || !ReleaseInfo.ready) return;
             root.check(!ReleaseInfo.error, ReleaseInfo.error);
-            root.check(ReleaseInfo.tag === "beta-4", "Current tag");
-            root.check(ReleaseInfo.displayName === "Beta 4", "Current name");
+            root.check(ReleaseInfo.tag === root.expectedTag, "Current tag");
+            root.check(ReleaseInfo.displayName === root.expectedName, "Current name");
+            root.check(ReleaseInfo.channel === "stable", "Stable release channel");
             root.check(ReleaseInfo.requiredQuickshell === "0.3.1", "Compatibility minimum");
-            root.check(ReleaseInfo.releases.length === (root.recovery ? 15 : 16), "History count");
+            root.check(ReleaseInfo.releases.length === root.expectedCount - (root.recovery ? 1 : 0), "History count");
             root.check(ReleaseInfo.warnings.length === (root.recovery ? 1 : 0), "Invalid history warning");
             root.check(about.implicitHeight > 400 && about.width > 600, "About geometry");
             if (!root.picker) {
@@ -117,7 +121,7 @@ ShellRoot {
             stop();
             about.selectedTag = ReleaseInfo.tag;
             Qt.callLater(function() {
-                root.check(about.selectedRelease.tag === "beta-4", "Return to active version");
+                root.check(about.selectedRelease.tag === root.expectedTag, "Return to active version");
                 root.check(root.picker.currentIndex === 0, "Current version restored in selector");
                 const screenshot = Quickshell.env("RUSTICQ_RELEASE_TEST_SCREENSHOT");
                 if (screenshot) {
@@ -146,14 +150,10 @@ def run_case(recovery=False):
     with tempfile.TemporaryDirectory(prefix='rusticq-release-ui-') as folder:
         base = Path(folder)
         source = base / 'source'
-        for directory in ('config', 'assets'):
-            shutil.copytree(ROOT / directory, source / directory)
-        for relative in ('VERSION', 'scripts/rusticq-release.py', 'components/Icon.qml',
-                         'modules/settings/SettingsSection.qml',
-                         'modules/settings/pages/SettingsAboutPage.qml'):
-            target = source / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(ROOT / relative, target)
+        for directory in ('config', 'assets', 'components', 'services', 'modules', 'scripts'):
+            shutil.copytree(ROOT / directory, source / directory,
+                            ignore=shutil.ignore_patterns('__pycache__'))
+        shutil.copyfile(ROOT / 'VERSION', source / 'VERSION')
         for path in (ROOT / 'config/releases').glob('*.json'):
             for relative in json.loads(path.read_text())['notes']:
                 target = source / relative
@@ -163,15 +163,21 @@ def run_case(recovery=False):
         (source / 'user-settings.json').write_text('{}')
         runtime = base / 'runtime'
         runtime.mkdir(mode=0o700)
+        tag = (source / 'VERSION').read_text().strip()
+        active = source / 'config/releases' / (tag + '.json')
+        saved = active.read_text()
         env = dict(os.environ, QT_QPA_PLATFORM='offscreen', QT_QPA_PLATFORMTHEME='generic',
                    QT_QUICK_BACKEND='software', XDG_RUNTIME_DIR=str(runtime),
+                   XDG_CONFIG_HOME=str(base / 'home/config'),
                    XDG_STATE_HOME=str(base / 'state'), XDG_DATA_HOME=str(base / 'data'),
                    XDG_CACHE_HOME=str(base / 'cache'), HOME=str(base / 'home'),
+                   RUSTICQ_RELEASE_TEST_TAG=tag,
+                   RUSTICQ_RELEASE_TEST_NAME=json.loads(saved)['name'],
+                   RUSTICQ_RELEASE_TEST_COUNT=str(len(list((source / 'config/releases').glob('*.json')))),
                    RUSTICQ_RELEASE_TEST_RECOVERY='1' if recovery else '0',
-                   RUSTICQ_RELEASE_TEST_SCREENSHOT='' if recovery else '/tmp/rusticq-beta4-about.png')
-        saved = (source / 'config/releases/beta-4.json').read_text()
+                   RUSTICQ_RELEASE_TEST_SCREENSHOT='' if recovery else '/tmp/rusticq-v1.0.0-about.png')
         if recovery:
-            (source / 'config/releases/beta-4.json').write_text('{invalid')
+            active.write_text('{invalid')
             (source / 'config/releases/beta-3.json').write_text('{invalid historical manifest')
         process = subprocess.Popen(['qs', '-p', str(source), '--no-color'], env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
@@ -195,7 +201,7 @@ def run_case(recovery=False):
                     continue
                 output.append(line)
                 if 'REPAIR_NEEDED' in line:
-                    (source / 'config/releases/beta-4.json').write_text(saved)
+                    active.write_text(saved)
                     reply = subprocess.run(['qs', 'ipc', '-p', str(source), 'call', 'release_test', 'retry'],
                                            env=env, capture_output=True, text=True, timeout=5)
                     assert reply.returncode == 0, reply.stdout + reply.stderr

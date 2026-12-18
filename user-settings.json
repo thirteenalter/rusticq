@@ -1,4 +1,15 @@
 {
+  "audioJack": {
+    "enabled": false,
+    "dynamicIcon": true,
+    "microphoneBadge": true,
+    "selected": "",
+    "profiles": {},
+    "mode": "auto",
+    "defaultMode": "auto",
+    "remember": false,
+    "autoReapply": false
+  },
   "surfaceMaterialOverrides": {},
   "settingsWindowAppearance": {
     "shared": {

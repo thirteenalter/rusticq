@@ -5,6 +5,7 @@ import Quickshell
 import Quickshell.Io
 import "../../config"
 import "../../components"
+import "../../components/DisplayModes.js" as DisplayModes
 
 // Beta 1 live displays: HyprMon-style change-on-selection, verified readback and timed rollback.
 ColumnLayout {
@@ -23,11 +24,19 @@ ColumnLayout {
     property bool preserveReadStatus: false
     property bool busy: readMonitors.running || editMonitors.running
     readonly property var selected: drafts.find(m => m.name === selectedName) || null
-    readonly property real minX: drafts.length ? Math.min.apply(null, drafts.map(m => m.x)) : 0
-    readonly property real minY: drafts.length ? Math.min.apply(null, drafts.map(m => m.y)) : 0
-    readonly property real maxX: drafts.length ? Math.max.apply(null, drafts.map(m => m.x + m.width / m.scale)) : 1920
-    readonly property real maxY: drafts.length ? Math.max.apply(null, drafts.map(m => m.y + m.height / m.scale)) : 1080
+    readonly property var previewDisplays: drafts.filter(m => m.enabled !== false && !m.mirror)
+    readonly property real minX: previewDisplays.length ? Math.min.apply(null, previewDisplays.map(m => m.x)) : 0
+    readonly property real minY: previewDisplays.length ? Math.min.apply(null, previewDisplays.map(m => m.y)) : 0
+    readonly property real maxX: previewDisplays.length ? Math.max.apply(null, previewDisplays.map(m => m.x + (m.transform % 2 ? m.height : m.width) / m.scale)) : 1920
+    readonly property real maxY: previewDisplays.length ? Math.max.apply(null, previewDisplays.map(m => m.y + (m.transform % 2 ? m.width : m.height) / m.scale)) : 1080
     readonly property real previewScale: Math.max(.02, Math.min((preview.width-34) / Math.max(1,maxX-minX), (preview.height-34) / Math.max(1,maxY-minY)))
+    function project(mode, sourceName) {
+        if (busy || !drafts.length) return;
+        try {
+            drafts = DisplayModes.project(drafts, mode, sourceName || selectedName);
+            run("apply");
+        } catch (error) { failed = true; status = String(error); }
+    }
     function setField(name, field, value) {
         if (busy) return;
         drafts = drafts.map(m => m.name === name ? Object.assign({},m,{[field]:value}) : m);
@@ -90,19 +99,30 @@ ColumnLayout {
     }
     Process {
         id: readMonitors
-        command: ["hyprctl","-j","monitors"]
+        command: ["hyprctl","-j","monitors","all"]
         stdout: StdioCollector { onStreamFinished: {
             try {
                 const parsed=JSON.parse(this.text);
                 if (!Array.isArray(parsed)) throw Error("No monitors array");
-                root.drafts=parsed.filter(m=>m.name && m.width>0).map(m=>({
-                    name:String(m.name),width:m.width,height:m.height,
+                const mirrorName = m => {
+                    const value = m.mirrorOf === undefined ? "" : m.mirrorOf;
+                    if (typeof value === "string") return parsed.some(d=>d.name===value) ? value : "";
+                    const target = value >= 0 ? parsed.find(d=>d.id===value) : null;
+                    return target ? target.name : "";
+                };
+                root.drafts=parsed.filter(m=>m.name).map(m=> {
+                    const candidate=(m.availableModes || []).map(v=>String(v).match(/^(\d+)x(\d+)@(\d+(?:\.\d+)?)/)).find(v=>!!v);
+                    const width=m.width || (candidate ? Number(candidate[1]) : 1920);
+                    const height=m.height || (candidate ? Number(candidate[2]) : 1080);
+                    const refresh=m.refreshRate || (candidate ? Number(candidate[3]) : 60);
+                    return ({
+                    name:String(m.name),width:width,height:height,enabled:!m.disabled,mirror:mirrorName(m),
                     x:Math.round(m.x||0),y:Math.round(m.y||0),scale:Number(m.scale||1),
-                    mode:m.width+"x"+m.height+"@"+Number(m.refreshRate||60).toFixed(2),
+                    mode:width+"x"+height+"@"+Number(refresh).toFixed(2),
                     modes:Array.isArray(m.availableModes)?m.availableModes:[],
                     description:m.description||"",focused:!!m.focused,refreshRate:Number(m.refreshRate||60),
                     transform:m.transform||0,vrr:!!m.vrr
-                }));
+                }); });
                 if (!root.drafts.some(m=>m.name===root.selectedName)) root.selectedName=root.drafts.length?root.drafts[0].name:"";
                 if (!root.preserveReadStatus)
                     root.status=root.drafts.length?"Changes apply immediately. You will have 15 seconds to keep them.":"No connected display found.";
@@ -153,6 +173,34 @@ ColumnLayout {
             MouseArea { anchors.fill:parent;enabled:!root.busy;cursorShape:Qt.PointingHandCursor;onClicked:readMonitors.running=true }
         }
     }
+    GlassLabel {
+        Layout.fillWidth: true
+        text: "Projection mode · Duplicate, extend or use one screen"
+        color: root.controlTheme.foreground; font.family: Fonts.poppinsSB.name; font.pixelSize: Fonts.scale(12)
+    }
+    Flow {
+        Layout.fillWidth: true
+        spacing: Theme.inlineGap
+        ActionButton { objectName:"displayExtend"; label:"Extend all"; symbol:"\ue8d4"; enabled:!root.busy && root.drafts.length>0; onClicked:root.project("extend",root.selectedName) }
+        ActionButton { objectName:"displayDuplicate"; label:"Duplicate selected"; symbol:"\ue14d"; enabled:!root.busy && root.drafts.length>1; onClicked:root.project("duplicate",root.selectedName) }
+        Repeater {
+            model:root.drafts
+            delegate: ActionButton {
+                required property var modelData
+                required property int index
+                objectName:"displayOnly-"+modelData.name
+                label:"Only "+String.fromCharCode(65+index)+" · "+modelData.name
+                symbol:"\ue30b"
+                enabled:!root.busy
+                onClicked:root.project("only",modelData.name)
+            }
+        }
+    }
+    GlassLabel {
+        Layout.fillWidth:true
+        text: "Duplicate uses " + (root.selectedName || "the selected display") + " as the source. All projection changes require Keep within 15 seconds."
+        wrapMode:Text.WordWrap; color:root.controlTheme.muted; font.pixelSize:Fonts.scale(10)
+    }
     Rectangle {
         id: preview
         objectName: "monitorPreview"
@@ -160,13 +208,15 @@ ColumnLayout {
         Layout.fillWidth:true;Layout.preferredHeight:220
         radius:root.controlTheme.glassRadius("card", 14);color:root.framelessQuickControl ? "transparent" : root.controlTheme.glassColor("card", Qt.alpha(root.controlTheme.foreground,.035))
         border.color:root.controlTheme.glassBorder("card", root.controlTheme.borderaccent);clip:true
-        Repeater { model:root.drafts
+        Repeater { model:root.previewDisplays
             delegate: Rectangle {
                 id:screenChip
                 required property var modelData
+                required property int index
                 readonly property var display:modelData
-                width:Math.max(56, Math.round(display.width/display.scale*root.previewScale))
-                height:Math.max(36, Math.round(display.height/display.scale*root.previewScale))
+                visible: display.enabled !== false && !display.mirror
+                width:Math.max(56, Math.round((display.transform % 2 ? display.height : display.width)/display.scale*root.previewScale))
+                height:Math.max(36, Math.round((display.transform % 2 ? display.width : display.height)/display.scale*root.previewScale))
                 x:16+(display.x-root.minX)*root.previewScale
                 y:16+(display.y-root.minY)*root.previewScale
                 radius:root.controlTheme.glassRadius("card", 9)
@@ -174,7 +224,7 @@ ColumnLayout {
                 border.color:root.controlTheme.glassBorder("card", root.selectedName===display.name?root.controlTheme.accent:root.controlTheme.borderaccent)
                 border.width:root.controlTheme.glassBorderWidth("card", root.selectedName===display.name?2:1)
                 Column { anchors.centerIn:parent;spacing:4
-                    GlassLabel { anchors.horizontalCenter:parent.horizontalCenter;text:screenChip.display.name;color:root.controlTheme.foreground;font.family:Fonts.poppinsSB.name;font.pixelSize:Fonts.scale(11) }
+                    GlassLabel { anchors.horizontalCenter:parent.horizontalCenter;text:String.fromCharCode(65+root.drafts.findIndex(d=>d.name===screenChip.display.name))+" · "+screenChip.display.name;color:root.controlTheme.foreground;font.family:Fonts.poppinsSB.name;font.pixelSize:Fonts.scale(11) }
                     GlassLabel { anchors.horizontalCenter:parent.horizontalCenter;text:screenChip.display.width+" × "+screenChip.display.height;color:root.controlTheme.muted;font.pixelSize:Fonts.scale(9) }
                 }
                 MouseArea { anchors.fill:parent;cursorShape:Qt.OpenHandCursor

@@ -18,10 +18,38 @@ hw = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(hw)
 
 
-def content(name): return (ROOT / name).read_text()
+def content(name):
+    result=(ROOT / name).read_text()
+    if name=='modules/main/SystemOsd.qml':result+='\n'+(ROOT/'components/SystemOsdContent.qml').read_text()
+    return result
 
 
 class StatusOsdTests(unittest.TestCase):
+    def test_external_omarchy_and_rusticq_touchpad_changes_emit_osd_events(self):
+        with tempfile.TemporaryDirectory() as temp:
+            marker=Path(temp)/'touchpad-disabled-name';own=Path(temp)/'touchpad-status.json'
+            sent=[];step=[0]
+            def advance(_):
+                step[0]+=1
+                if step[0]==1:marker.write_text('elan-touchpad\n')
+                elif step[0]==2:marker.unlink()
+                elif step[0] in (3,4):own.write_text(json.dumps({'device':'elan-touchpad','enabled':step[0]==4}))
+                else:raise StopIteration
+            with patch.object(hw,'OMARCHY_TOUCHPAD_MARKER',marker),patch.object(hw,'TOUCHPAD_STATUS',own),\
+                 patch.object(hw,'snapshot',return_value={}),patch.dict(hw.os.environ,{'HYPRLAND_INSTANCE_SIGNATURE':'fixture'}),\
+                 patch.object(hw.time,'sleep',side_effect=advance),patch.object(hw,'emit',side_effect=lambda **event:sent.append(event)),\
+                 patch.object(hw.subprocess,'run') as commands:
+                with self.assertRaises(StopIteration):hw.watch()
+                commands.assert_not_called()
+            self.assertEqual([event['kind'] for event in sent],['touchpad']*4)
+            self.assertEqual([event['enabled'] for event in sent],[False,True,False,True])
+            self.assertNotIn('percent',sent[0])
+
+    def test_touchpad_watcher_does_not_emit_for_initial_or_unchanged_status(self):
+        before=('elan-touchpad',('elan-touchpad',False))
+        self.assertIsNone(hw.touchpad_transition(before,before))
+        self.assertEqual(hw.touchpad_transition(before,('',before[1]))['enabled'],True)
+
     def test_mic_state_does_not_use_percentage(self):
         controller = content('modules/main/SystemOsdController.qml')
         osd = content('modules/main/SystemOsd.qml')

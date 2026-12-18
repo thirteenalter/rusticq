@@ -1,0 +1,50 @@
+  INFO: Launching config: "/tmp/rusticq-clock-modes-o67r_a27/shell.qml"
+  INFO: Shell ID: "4fd5ffedceaf421ea5b1d52f1fbc9bc3" Path ID "4fd5ffedceaf421ea5b1d52f1fbc9bc3"
+  INFO: Saving logs to "/tmp/rusticq-clock-modes-o67r_a27/quickshell/by-id/gfqsh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-clock-modes-o67r_a27/quickshell/by-id/gfqsh5pt/ipc.sock"
+  WARN quickshell.service.notifications: Could not connect to DBus. Notification service will not work.
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-clock-modes-o67r_a27/home/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: FEATURE TEST test_alarm_closed_popups_notification_and_snooze failed=false
+ DEBUG qml: FEATURE TEST test_alarm_editor_shares_schedule_and_validation failed=false
+ DEBUG qml: FEATURE TEST test_alarm_midnight_daily_and_late_tick_only_once failed=false
+ DEBUG qml: FEATURE TEST test_gaming_profile_restore_and_failure_readback failed=false
+ DEBUG qml: FEATURE TEST test_keep_awake_survives_hidden_bar_and_releases failed=false
+ DEBUG qml: FEATURE TEST test_native_silent_and_microphone failed=false
+ DEBUG qml: FEATURE TEST test_night_temperature_queue_and_off_preference failed=false
+ DEBUG qml: FEATURE TEST test_sound_rapid_changes_then_stop_do_not_restart failed=false
+ DEBUG qml: FEATURE TEST test_sound_settings_choices_volume_cap_and_no_popup_settings failed=false
+ ERROR qml: MISMATCH: clock group home system
+ DEBUG qml: FEATURE TEST test_system_clock_navigation failed=true
+ DEBUG qml: FEATURE TEST test_timer_sound_and_stop_survive_popup_unload failed=false
+ DEBUG qml: FEATURE TEST test_z_save_settings_and_preview failed=false
+ DEBUG qml: FEATURE RESULTS 12 passed, 1 failed
+Traceback (most recent call last):
+  File "/home/ryznxx/dev/quickshell/tools/test_clock_alarm_modes_ui.py", line 351, in <module>
+    main()
+    ~~~~^^
+  File "/home/ryznxx/dev/quickshell/tools/test_clock_alarm_modes_ui.py", line 307, in main
+    assert result and int(result[1]) >= 11 and int(result[2]) == 0, output
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError:   INFO: Launching config: "/tmp/rusticq-clock-modes-o67r_a27/shell.qml"
+  INFO: Shell ID: "4fd5ffedceaf421ea5b1d52f1fbc9bc3" Path ID "4fd5ffedceaf421ea5b1d52f1fbc9bc3"
+  INFO: Saving logs to "/tmp/rusticq-clock-modes-o67r_a27/quickshell/by-id/gfqsh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-clock-modes-o67r_a27/quickshell/by-id/gfqsh5pt/ipc.sock"
+  WARN quickshell.service.notifications: Could not connect to DBus. Notification service will not work.
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-clock-modes-o67r_a27/home/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: FEATURE TEST test_alarm_closed_popups_notification_and_snooze failed=false
+ DEBUG qml: FEATURE TEST test_alarm_editor_shares_schedule_and_validation failed=false
+ DEBUG qml: FEATURE TEST test_alarm_midnight_daily_and_late_tick_only_once failed=false
+ DEBUG qml: FEATURE TEST test_gaming_profile_restore_and_failure_readback failed=false
+ DEBUG qml: FEATURE TEST test_keep_awake_survives_hidden_bar_and_releases failed=false
+ DEBUG qml: FEATURE TEST test_native_silent_and_microphone failed=false
+ DEBUG qml: FEATURE TEST test_night_temperature_queue_and_off_preference failed=false
+ DEBUG qml: FEATURE TEST test_sound_rapid_changes_then_stop_do_not_restart failed=false
+ DEBUG qml: FEATURE TEST test_sound_settings_choices_volume_cap_and_no_popup_settings failed=false
+ ERROR qml: MISMATCH: clock group home system
+ DEBUG qml: FEATURE TEST test_system_clock_navigation failed=true
+ DEBUG qml: FEATURE TEST test_timer_sound_and_stop_survive_popup_unload failed=false
+ DEBUG qml: FEATURE TEST test_z_save_settings_and_preview failed=false
+ DEBUG qml: FEATURE RESULTS 12 passed, 1 failed
+

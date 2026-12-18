@@ -1,12 +1,13 @@
 {
   "schema": 1,
-  "platform": "Arch Linux / Hyprland (including compatible Omarchy Quattro)",
+  "platform": "RusticQ standard desktop toolchain / Hyprland on Linux (automatic packages: Arch Linux)",
   "core": [
     {
       "id": "quickshell",
       "name": "Quickshell",
       "package": "quickshell",
-      "description": "QML desktop shell runtime (RC5 developed against 0.3.1)."
+      "minimumVersion": "0.3.1",
+      "description": "QML desktop shell runtime; RusticQ requires Quickshell 0.3.1 or newer."
     },
     {
       "id": "hyprland",
@@ -25,20 +26,102 @@
       "name": "Material Symbols",
       "package": "ttf-material-symbols-variable",
       "description": "System fallback for bar, menu and settings glyphs."
-    }
-  ],
-  "optional": [
+    },
+    {
+      "id": "xdg-open",
+      "name": "XDG utilities",
+      "package": "xdg-utils",
+      "description": "Open the default browser, files and folders from built-in shortcuts."
+    },
+    {
+      "id": "default-terminal",
+      "name": "Default terminal launcher",
+      "package": "xdg-terminal-exec",
+      "description": "Super + Enter follows the user's selected terminal. A terminal application must be installed."
+    },
+    {
+      "id": "capture-video-tools",
+      "name": "Capture video tools",
+      "package": "ffmpeg",
+      "commands": [
+        "ffmpeg",
+        "ffprobe"
+      ],
+      "description": "RusticQ recording finalization and video tools."
+    },
+    {
+      "id": "desktop-files",
+      "name": "Folio file manager",
+      "package": "folio",
+      "commands": [
+        "folio"
+      ],
+      "description": "RusticQ standard file manager; launched directly, independent of the host desktop.",
+      "source": {
+        "version": "0.8.7",
+        "url": "https://github.com/omacom/folio/archive/refs/tags/v0.8.7.tar.gz",
+        "sha256": "a86ef55981056b302e5bf60cf2070c68ebd974c3077f47fd0e39a6c343278970",
+        "packages": [
+          "cmake",
+          "ninja",
+          "gcc",
+          "pkgconf",
+          "glib2",
+          "fontconfig",
+          "hicolor-icon-theme",
+          "libarchive",
+          "qt6-base",
+          "qt6-declarative",
+          "qt6-imageformats",
+          "qt6-multimedia",
+          "qt6-svg",
+          "qt6-wayland",
+          "wayland",
+          "zlib"
+        ]
+      }
+    },
+    {
+      "id": "desktop-screenshot",
+      "name": "Omasnap screenshots",
+      "package": "omasnap",
+      "commands": [
+        "omasnap"
+      ],
+      "description": "RusticQ screenshot backend for selection, annotation and saving.",
+      "source": {
+        "version": "1.27.0",
+        "url": "https://github.com/omacom/omasnap/archive/refs/tags/v1.27.0.tar.gz",
+        "sha256": "9e5000be952a8204328c470f20c1309d501eb995ea04c9d1f9508ee978d58540",
+        "packages": [
+          "cmake",
+          "ninja",
+          "gcc",
+          "pkgconf",
+          "layer-shell-qt",
+          "libdeflate",
+          "qt6-base",
+          "tesseract",
+          "tesseract-data-eng",
+          "wayland",
+          "wayland-protocols"
+        ]
+      }
+    },
+    {
+      "id": "desktop-record",
+      "name": "Omarchy screen recorder",
+      "package": "gpu-screen-recorder",
+      "commands": [
+        "gpu-screen-recorder"
+      ],
+      "description": "RusticQ recording backend; state, selection and stop are managed by RusticQ."
+    },
     {
       "id": "network",
       "name": "NetworkManager",
       "package": "networkmanager",
       "description": "Wi-Fi and Ethernet status and controls; service must be running."
-    },
-    {
-      "id": "wifi-qr",
-      "name": "QR Encode",
-      "package": "qrencode",
-      "description": "Secure Wi-Fi sharing QR from Advanced Wi-Fi. Optional; alternatively install python-qrcode."
     },
     {
       "id": "bluetooth",
@@ -77,12 +160,6 @@
       "description": "pw-cat provides in-memory audio meters for streams with unnamed channels on Quickshell 0.3.1."
     },
     {
-      "id": "media",
-      "name": "Playerctl",
-      "package": "playerctl",
-      "description": "Media controls for compatible players."
-    },
-    {
       "id": "brightness",
       "name": "Brightnessctl",
       "package": "brightnessctl",
@@ -113,18 +190,6 @@
       "description": "Clipboard interaction from optional actions."
     },
     {
-      "id": "xdg-open",
-      "name": "XDG utilities",
-      "package": "xdg-utils",
-      "description": "Open files and folders from bar menus."
-    },
-    {
-      "id": "updates",
-      "name": "Pacman contrib",
-      "package": "pacman-contrib",
-      "description": "Safe checkupdates list for Arch Updater."
-    },
-    {
       "id": "polkit",
       "name": "PolicyKit",
       "package": "polkit",
@@ -137,16 +202,42 @@
       "description": "Night light quick mode."
     },
     {
-      "id": "monitor",
-      "name": "Btop",
-      "package": "btop",
-      "description": "External process monitor from the Shell menu."
-    },
-    {
       "id": "json",
       "name": "JQ",
       "package": "jq",
       "description": "Compatibility with the legacy iwctl Wi-Fi helper."
+    },
+    {
+      "id": "notification-utils",
+      "name": "Desktop notifications",
+      "package": "libnotify",
+      "description": "Optional success/failure notifications for screen capture tools."
+    }
+  ],
+  "optional": [
+    {
+      "id": "wifi-qr",
+      "name": "QR Encode",
+      "package": "qrencode",
+      "description": "Secure Wi-Fi sharing QR from Advanced Wi-Fi. Optional; alternatively install python-qrcode."
+    },
+    {
+      "id": "media",
+      "name": "Playerctl",
+      "package": "playerctl",
+      "description": "Media controls for compatible players."
+    },
+    {
+      "id": "updates",
+      "name": "Pacman contrib",
+      "package": "pacman-contrib",
+      "description": "Safe checkupdates list for Arch Updater."
+    },
+    {
+      "id": "monitor",
+      "name": "Btop",
+      "package": "btop",
+      "description": "External process monitor from the Shell menu."
     },
     {
       "id": "sensors",
@@ -171,12 +262,6 @@
       "name": "Tesseract OCR",
       "package": "tesseract",
       "description": "Local-only screenshot OCR. Also requires grim, slurp and wl-clipboard."
-    },
-    {
-      "id": "notification-utils",
-      "name": "Desktop notifications",
-      "package": "libnotify",
-      "description": "Optional success/failure notifications for screen capture tools."
     },
     {
       "id": "flatpak",

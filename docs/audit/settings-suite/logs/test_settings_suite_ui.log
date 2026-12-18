@@ -1,12 +1,12 @@
-  INFO: Launching config: "/tmp/rusticq-settings-suite-q5jau4hk/shell.qml"
-  INFO: Shell ID: "166b6c3754a9ff362627680f68f73a74" Path ID "166b6c3754a9ff362627680f68f73a74"
-  INFO: Saving logs to "/tmp/rusticq-settings-suite-q5jau4hk/quickshell/by-id/3oz04pt/log.qslog"
+  INFO: Launching config: "/tmp/rusticq-settings-suite-fhk8s43j/shell.qml"
+  INFO: Shell ID: "a61b28e3c6b059c9933e580708b995c2" Path ID "a61b28e3c6b059c9933e580708b995c2"
+  INFO: Saving logs to "/tmp/rusticq-settings-suite-fhk8s43j/quickshell/by-id/3lw05pt/log.qslog"
   WARN: --- WARNING ---
   WARN: WAYLAND_DISPLAY is present but QT_QPA_PLATFORM is "offscreen"
   WARN: If you are actually running wayland, set QT_QPA_PLATFORM to "wayland" or most functionality will be broken.
- ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-settings-suite-q5jau4hk/quickshell/by-id/3oz04pt/ipc.sock"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-settings-suite-fhk8s43j/quickshell/by-id/3lw05pt/ipc.sock"
   INFO: Configuration Loaded
-  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-settings-suite-q5jau4hk/home/.config/aether/theme/colors.toml failed: File does not exist.
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-settings-suite-fhk8s43j/home/.config/aether/theme/colors.toml failed: File does not exist.
   WARN: This plugin does not support setting window masks
  DEBUG qml: SUITE TEST test_a_default_follows_rusticq_theme failed=false
   WARN quickshell.network.networkmanager: Could not connect to DBus. NetworkManager backend will not work.
@@ -25,6 +25,10 @@
  DEBUG qml: SUITE TEST test_navigation_search_and_history failed=false
  DEBUG qml: SUITE TEST test_number_controls_units_keyboard_clamping_and_alignment failed=false
  DEBUG qml: SUITE TEST test_override_validation_and_saved_state failed=false
+  WARN: QQuickItem: Cannot set activeFocusOnTab to false once item is the active focus item.
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ ERROR quickshell.wayland.shortcuts_inhibit: Window handle is not a QWaylandWindow
+ DEBUG qml: SUITE TEST test_recorders_fill_the_real_shortcut_editors_without_applying failed=false
   WARN: This plugin does not support setting window masks
   WARN: This plugin does not support setting window masks
   WARN: This plugin does not support setting window masks
@@ -34,15 +38,18 @@
   WARN: This plugin does not support setting window masks
  DEBUG qml: SUITE TEST test_sidebar_hover_clears_outside_rows_and_after_scrolling failed=false
  DEBUG qml: SUITE TEST test_sidebar_hover_clears_when_window_loses_focus failed=false
+  WARN: This plugin does not support setting window masks
+ DEBUG qml: SUITE TEST test_sidebar_hover_matches_actual_rows_after_wheel_scroll failed=false
+  WARN: This plugin does not support setting window masks
  DEBUG qml: SUITE TEST test_z_capture_suite failed=false
- DEBUG qml: SUITE RESULTS 14 passed, 0 failed
-  INFO: Launching config: "/tmp/rusticq-settings-suite-q5jau4hk/shell.qml"
-  INFO: Shell ID: "166b6c3754a9ff362627680f68f73a74" Path ID "166b6c3754a9ff362627680f68f73a74"
-  INFO: Saving logs to "/tmp/rusticq-settings-suite-q5jau4hk/quickshell/by-id/r3wz04pt/log.qslog"
+ DEBUG qml: SUITE RESULTS 16 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-settings-suite-fhk8s43j/shell.qml"
+  INFO: Shell ID: "a61b28e3c6b059c9933e580708b995c2" Path ID "a61b28e3c6b059c9933e580708b995c2"
+  INFO: Saving logs to "/tmp/rusticq-settings-suite-fhk8s43j/quickshell/by-id/w3ww05pt/log.qslog"
   WARN: --- WARNING ---
   WARN: WAYLAND_DISPLAY is present but QT_QPA_PLATFORM is "offscreen"
   WARN: If you are actually running wayland, set QT_QPA_PLATFORM to "wayland" or most functionality will be broken.
- ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-settings-suite-q5jau4hk/quickshell/by-id/r3wz04pt/ipc.sock"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-settings-suite-fhk8s43j/quickshell/by-id/w3ww05pt/ipc.sock"
   INFO: Configuration Loaded
  DEBUG qml: SETTINGS SUITE RELOAD PASS
 Unified settings suite: every page, material isolation, navigation, fallback and persistence passed.

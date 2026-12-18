@@ -1,0 +1,74 @@
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/y5srh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/y5srh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-launcher-studio-ui-_82tzr4v/home/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: STUDIO TEST test_all_styles_share_input_and_backend failed=false calc= mode=false calcError= inflight= tools=0 settings=
+ DEBUG qml: STUDIO TEST test_calculator_and_settings_provider failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=1 settings=
+ DEBUG qml: STUDIO TEST test_detached_gap_and_empty_results failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=0 settings=
+ DEBUG qml: MAT alpha/radius #521a1a1d #a11a1a1d 7 23
+ DEBUG qml: MAT provider aether true rage #f5f5f7 #f5f5f7 0.10321202129125595 0.10321202129125595
+ DEBUG qml: MAT provider gruvbox true rage #f5f5f7 #f5f5f7 0.10321202129125595 0.10321202129125595
+ DEBUG qml: MAT solid #19191c #19191c #a11a1a1d
+ DEBUG qml: MAT up 184 0 174 10
+ DEBUG qml: STUDIO TEST test_detached_geometry_materials_and_palette failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=0 settings=
+ DEBUG qml: STUDIO TEST test_header_search_alignment_and_grid_placeholder failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=0 settings=
+ DEBUG qml: STUDIO TEST test_keyboard_grids_pins_and_usage failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=0 settings=
+ DEBUG qml: STUDIO TEST test_overview_empty_shortcuts_release_their_space failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=0 settings=
+ DEBUG qml: STUDIO TEST test_positions_backdrops_and_motion_disabled failed=false calc= mode=false calcError= inflight=sqrt(144)+8 tools=0 settings=
+ DEBUG qml: PROVIDER files [{"label":"studio-fixture.txt","detail":"Documents/studio-fixture.txt","action":"file","payload":"/tmp/rusticq-launcher-studio-ui-_82tzr4v/home/Documents/studio-fixture.txt","icon":"📄"}]
+ DEBUG qml: PROVIDER notes [{"label":"studio-fixture","detail":"TODO · Enter to advance Kanban stage","action":"note-toggle","payload":"d8ef8289367e4de59dd65470cab96c3a","icon":"📝"}]
+ DEBUG qml: STUDIO TEST test_provider_files_notes_and_stale_results failed=false calc= mode=false calcError= inflight=2+3 tools=1 settings=
+ DEBUG qml: STUDIO TEST test_results_fill_width_without_details failed=false calc= mode=true calcError= inflight=2+3 tools=0 settings=
+ DEBUG qml: STUDIO TEST test_rusticq_settings_in_normal_application_search failed=false calc= mode=false calcError= inflight=2+3 tools=0 settings=pin and duplicate
+ DEBUG qml: STUDIO TEST test_validation_live_preferences_and_save failed=false calc= mode=false calcError= inflight=2+3 tools=0 settings=
+ DEBUG qml: STUDIO TEST test_x_external_preferences_keep_session failed=false calc= mode=false calcError= inflight=2+3 tools=0 settings=
+ DEBUG qml: STUDIO GALLERY selected detached card 0 1350 scroll 1367 scene QPointF(36, 70)
+ DEBUG qml: STUDIO RESET 10 790 detached
+ DEBUG qml: STUDIO TEST test_z_settings_gallery_and_independent_reset failed=false calc= mode=false calcError= inflight=2+3 tools=0 settings=
+ DEBUG qml: STUDIO RESULTS 15 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/h6zrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/h6zrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: STUDIO RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/m6zrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/m6zrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: STUDIO RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/r6zrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/r6zrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: STUDIO RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/w6zrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/w6zrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: STUDIO RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/17zrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/17zrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: STUDIO RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/67zrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/67zrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: STUDIO RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-launcher-studio-ui-_82tzr4v/shell.qml"
+  INFO: Shell ID: "7fd3d95d5ab2723e042f4d50e89996a0" Path ID "7fd3d95d5ab2723e042f4d50e89996a0"
+  INFO: Saving logs to "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/b70sh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-launcher-studio-ui-_82tzr4v/quickshell/by-id/b70sh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN qml: Settings: defaults in use (user-settings.json): SyntaxError: JSON.parse: Parse error
+ DEBUG qml: STUDIO RELOAD PASS
+PASS: eleven styles, single controller/input, search, detached gap and calculator/settings providers

@@ -34,6 +34,16 @@ SettingsGlassSurface {
     signal navigate(string key,string option)
     material: "sidebar"
     clip: true
+    // Keep this handler out of ScrollView.contentData: ScrollView reparents
+    // content there into its moving Flickable content item. Its coordinates
+    // would then include contentY before navigationKeyAt adds the offset.
+    HoverHandler {
+        id: navigationHover
+        objectName: "settings-navigation-hover"
+        parent: scroll
+        target: null
+        enabled: root.enabled
+    }
     ColumnLayout {
         anchors.fill: parent;anchors.margins: root.collapsed?10:16;spacing: 16
         RowLayout {
@@ -53,9 +63,6 @@ SettingsGlassSurface {
         ScrollView {
             id: scroll;objectName:"settings-sidebar-scroll";Layout.fillWidth: true;Layout.fillHeight: true;contentWidth: availableWidth;clip: true
             padding: 0
-            // One passive handler owns the viewport. Per-delegate hover can
-            // remain latched when scrolling moves a row without mouse motion.
-            HoverHandler {id:navigationHover;enabled:root.enabled}
             ColumnLayout {
                 id:navigationColumn
                 width: scroll.availableWidth;spacing: 2

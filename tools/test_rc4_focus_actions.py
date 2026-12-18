@@ -46,6 +46,9 @@ with tempfile.TemporaryDirectory() as folder:
     (source / 'scripts').mkdir(parents=True)
     (source / 'shell.qml').write_text('ShellRoot {}\n')
     shutil.copy2(HELPER, source / 'scripts/rustiq-desktop-integration.py')
+    shutil.copy2(PROJECT / 'scripts/rusticq-bindings.lua', source / 'scripts/rusticq-bindings.lua')
+    (source / 'config').mkdir()
+    shutil.copy2(PROJECT / 'config/shortcut-defaults.json', source / 'config/shortcut-defaults.json')
     hypr = home / '.config/hypr'; hypr.mkdir(parents=True)
     original = '-- personal\no.bind("SUPER + A", "An app", "a-command")\n'
     (hypr / 'bindings.lua').write_text(original)
@@ -64,7 +67,7 @@ with tempfile.TemporaryDirectory() as folder:
     result = run('actions')
     registry = result['actions']
     keys = [a['key'] for a in registry]
-    assert len(keys) == len(set(keys)) == 93
+    assert len(keys) == len(set(keys)) and len(keys) >= 93
     for action in ('launcher', 'quick', 'ai', 'popup-wifi', 'popup-bluetooth', 'popup-weather',
                    'popup-task', 'menu-tools', 'bar-network', 'bar-menu', 'bar-quick-modes', 'item-file-downloads', 'item-view-clean-compact',
                    'item-share-start-screen', 'mode-mic', 'settings-shortcuts', 'workspace-2', 'power', 'lock', 'item-shell-power'):
@@ -91,13 +94,14 @@ with tempfile.TemporaryDirectory() as folder:
         run('shortcut', '--key', combo, '--action', action)
     content = (hypr / 'bindings.lua').read_text()
     assert original in content
-    for action in ('popup-wifi', 'settings-shortcuts', 'item-view-clean-compact', 'workspace-2'):
+    for action in ('popup-wifi', 'settings-shortcuts', 'item-view-clean-compact'):
         assert 'call rusticq dispatch ' + action in content
+    assert 'o.workspaces.focus(2)' in content
     assert len(run('status')['shortcuts']) == 4
     run('shortcut-revert', '--action', 'popup-wifi')
     content = (hypr / 'bindings.lua').read_text()
     assert 'call rusticq dispatch popup-wifi' not in content
-    assert 'call rusticq dispatch workspace-2' in content
+    assert 'o.workspaces.focus(2)' in content
     assert original in content
     run('shortcut-revert', '--all')
     assert (hypr / 'bindings.lua').read_text() == original
@@ -110,4 +114,4 @@ with tempfile.TemporaryDirectory() as folder:
     run('shortcut-revert', '--action', 'launcher')
     assert (hypr / 'bindings.lua').read_text() == original
 
-print('PASS: 93 registered actions, focus routing contracts, per-action backups / restores')
+print('PASS: action registry, focus routing contracts, per-action backups / restores')

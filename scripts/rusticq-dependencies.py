@@ -2,6 +2,7 @@
 """Read-only dependency inventory and opt-in graphical Polkit installation."""
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import shutil
@@ -22,6 +23,16 @@ def catalogue():
                 raise RuntimeError("Invalid pacman package in manifest")
             if item["id"] in result:
                 raise RuntimeError("Duplicate dependency identifier")
+            if 'minimumVersion' in item and not re.fullmatch(r'\d+\.\d+\.\d+', item['minimumVersion']):
+                raise RuntimeError("Invalid dependency minimum version")
+            source = item.get('source')
+            if source:
+                if not re.fullmatch(r'\d+\.\d+\.\d+', source['version']) or not re.fullmatch(r'[a-f0-9]{64}', source['sha256']):
+                    raise RuntimeError('Invalid pinned tool source')
+                if not source['url'].startswith('https://github.com/omacom/'):
+                    raise RuntimeError('Unrecognized tool source origin')
+                if any(not re.fullmatch(r'[a-z][a-z0-9@._+-]{0,90}', package) for package in source['packages']):
+                    raise RuntimeError('Invalid source-build dependency')
             result[item["id"]] = {**item, "group": group}
     return result
 
@@ -36,11 +47,70 @@ def is_installed(package):
     return result.returncode == 0
 
 
+def requirement(entry):
+    return entry['package'] + ('>=' + entry['minimumVersion'] if entry.get('minimumVersion') else '')
+
+
+def dependency_ready(entry):
+    # Standalone applications may be installed user-locally from pinned source.
+    if entry.get('source') and entry.get('commands') and all(shutil.which(command) for command in entry['commands']):
+        return True
+    return is_installed(requirement(entry))
+
+
+def package_available(package):
+    result = subprocess.run(['pacman', '-Si', '--', package], capture_output=True, text=True, timeout=8)
+    return result.returncode == 0
+
+
+def required_install_plan():
+    packages, sources = set(), []
+    for entry in catalogue().values():
+        if entry['group'] != 'core' or dependency_ready(entry):
+            continue
+        if entry.get('source') and not package_available(entry['package']):
+            sources.append(entry['id'])
+            packages.update(package for package in entry['source']['packages'] if not is_installed(package))
+        else:
+            packages.add(entry['package'])
+    return {'packages': sorted(packages), 'sources': sources}
+
+
+def install_source_core():
+    for dep_id in required_install_plan()['sources']:
+        subprocess.run([sys.executable, str(Path(__file__).with_name('rusticq-tool-sources.py')), dep_id], check=True)
+
+
+def verify_core():
+    entries = catalogue()
+    missing = [requirement(entry) for entry in entries.values()
+               if entry['group'] == 'core' and not dependency_ready(entry)]
+    if missing:
+        raise RuntimeError('Required packages are still missing: ' + ', '.join(missing))
+    missing_commands = [command for entry in entries.values() if entry['group'] == 'core'
+                        for command in entry.get('commands', []) if not shutil.which(command)]
+    if missing_commands:
+        raise RuntimeError('Required desktop tools are not on PATH: ' + ', '.join(missing_commands))
+    runtime = shutil.which('qs') or shutil.which('quickshell')
+    if not runtime:
+        raise RuntimeError('Quickshell package is present, but qs/quickshell is not on PATH.')
+    result = subprocess.run([runtime, '--version'], capture_output=True, text=True, timeout=8)
+    match = re.search(r'\b(\d+)\.(\d+)\.(\d+)\b', result.stdout + result.stderr)
+    minimum = entries['quickshell']['minimumVersion']
+    if result.returncode or not match:
+        raise RuntimeError('Cannot verify the Quickshell runtime version; source installation stopped.')
+    installed = tuple(map(int, match.groups()))
+    if installed < tuple(map(int, minimum.split('.'))):
+        raise RuntimeError('Quickshell ' + '.'.join(match.groups()) + ' on PATH is too old; RusticQ requires ' + minimum + '+.')
+    return {'ok': True, 'quickshell': '.'.join(match.groups()), 'minimum': minimum,
+            'message': 'Required dependencies verified; Quickshell ' + '.'.join(match.groups()) + ' (minimum ' + minimum + ').'}
+
+
 def status():
     items = []
     for entry in catalogue().values():
-        items.append({**entry, "installed": is_installed(entry["package"])})
-    return {"ok": True, "arch": bool(shutil.which("pacman")), "items": items,
+        items.append({**entry, "installed": dependency_ready(entry)})
+    return {"ok": True, "arch": bool(shutil.which("pacman")), "profile": "rusticq-default", "items": items,
             "missing_core": sum(1 for it in items if it["group"] == "core" and not it["installed"]),
             "missing_optional": sum(1 for it in items if it["group"] == "optional" and not it["installed"])}
 
@@ -55,8 +125,10 @@ def gui_manage(dep_id, action, confirmation):
         raise ValueError('Core RusticQ dependencies cannot be removed from Integration')
     if confirmation != action.upper() + ' ' + dep_id:
         raise ValueError('Exact ' + action.upper() + ' <id> confirmation required')
-    if is_installed(entry['package']) == (action == 'install'):
+    if dependency_ready(entry) == (action == 'install'):
         return {'ok': True, 'message': entry['name'] + ' is already in the requested state.'}
+    if entry.get('source') and not package_available(entry['package']):
+        raise ValueError('This tool uses the RusticQ source installer on this system. Run bash scripts/install.sh --deps-only.')
     # Single policy for both package and dependency installs; no duplicate sudo
     # paths or terminal launchers.
     import importlib.util
@@ -69,7 +141,7 @@ def gui_manage(dep_id, action, confirmation):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=["status", "core-packages", "missing-core", "gui"])
+    parser.add_argument("action", choices=["status", "core-packages", "missing-core", "install-plan", "install-source-core", "verify-core", "gui"])
     parser.add_argument("dependency", nargs="?")
     parser.add_argument("--operation", choices=["install", "remove"], default="install")
     parser.add_argument("--confirm", default="")
@@ -82,12 +154,17 @@ def main():
                 if item["group"] == "core":
                     print(item["package"])
         elif args.action == "missing-core":
-            for item in catalogue().values():
-                if item["group"] == "core" and not is_installed(item["package"]):
-                    print(item["package"])
+            for package in required_install_plan()['packages']:
+                print(package)
+        elif args.action == "install-plan":
+            print(json.dumps(required_install_plan()))
+        elif args.action == "install-source-core":
+            install_source_core()
+        elif args.action == "verify-core":
+            print(verify_core()['message'])
         elif args.action == "gui":
             print(json.dumps(gui_manage(args.dependency, args.operation, args.confirm), ensure_ascii=False))
-    except (ValueError, RuntimeError, OSError, subprocess.TimeoutExpired) as exc:
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
         print(json.dumps({"ok": False, "message": str(exc)}))
         sys.exit(1)
 

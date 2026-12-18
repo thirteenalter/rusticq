@@ -111,7 +111,7 @@ FloatingWindow {
         {tab:"apps", title:"Installed applications", hint:"Pacman package list foreign explicit AUR install uninstall graphical application remove risk warning"},
         {tab:"storage", title:"Storage maintenance", hint:"Disk capacity filesystem mount cache journal"},
         {tab:"updates", title:"Arch Updater", hint:"Check updates upgrade downloads pacman progress logs terminal"},
-        {tab:"shortcuts", title:"Keybindings", hint:"Hyprland shortcut keys override Lua Omarchy default bindings Settings Launcher Quick AI"},
+        {tab:"shortcuts", title:"Keybindings", hint:"Hyprland shortcut keys record detect Fn XF86 media volume brightness touchpad keyboard override Lua Omarchy default bindings Settings Launcher Quick AI"},
         {tab:"integration", title:"Required and optional dependencies", hint:"Packages install python quickshell Material Symbols WiFi Bluetooth screen recording screenshot arch"},
         {tab:"integration", title:"Make RusticQ Permanent", hint:"Omarchy shell replacement backup enable revert startup persistent"},
         {tab:"ai", title:"AI provider setup", hint:"OpenAI Anthropic Claude Gemini API key"},
@@ -144,10 +144,10 @@ FloatingWindow {
     Timer { id:floatingCheckTimer;interval:320;onTriggered:if(root.visible && !floatHelper.running)floatHelper.running=true }
     Process { id:floatHelper;command:["python3",Quickshell.shellPath("scripts/rustiq-settings-float.py")] }
     Component.onCompleted: {history=[Store.settingsTab];floatingCheckTimer.restart();}
-    Shortcut {sequence:"Ctrl+F";onActivated:frame.focusSearch()}
-    Shortcut {sequence:"Ctrl+K";onActivated:frame.focusSearch()}
-    Shortcut {sequence:"Alt+Left";onActivated:root.travel(-1)}
-    Shortcut {sequence:"Alt+Right";onActivated:root.travel(1)}
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Ctrl+F";onActivated:frame.focusSearch()}
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Ctrl+K";onActivated:frame.focusSearch()}
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Alt+Left";onActivated:root.travel(-1)}
+    Shortcut {enabled:!Store.shortcutRecordingActive;sequence:"Alt+Right";onActivated:root.travel(1)}
     Suite.SettingsWindowFrame {
         id:frame;anchors.fill:parent;window:root;design:design
         applicationTitle:"RusticQ Settings";applicationIcon:Quickshell.shellPath("assets/rusticq-app-icon.svg");version:ReleaseInfo.displayName

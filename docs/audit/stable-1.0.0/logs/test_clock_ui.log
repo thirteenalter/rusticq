@@ -1,0 +1,26 @@
+  INFO: Launching config: "/tmp/rusticq-clock-ui-nd9hsc9u/shell.qml"
+  INFO: Shell ID: "7c04db9b529484f542529e03412512a4" Path ID "7c04db9b529484f542529e03412512a4"
+  INFO: Saving logs to "/tmp/rusticq-clock-ui-nd9hsc9u/quickshell/by-id/veosh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-clock-ui-nd9hsc9u/quickshell/by-id/veosh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-stable-ui-home-c4io0g4_/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: CLOCK TEST test_independent_calendar_and_monitors failed=false
+ DEBUG qml: CLOCK TEST test_locale_literals_and_validation failed=false
+ DEBUG qml: CLOCK TEST test_seconds_refresh_and_literals failed=false
+ DEBUG qml: CLOCK TEST test_styles_and_click_targets failed=false
+ DEBUG qml: CLOCK TEST test_vertical_formats_fit_rail failed=false
+ DEBUG qml: CLOCK TEST test_z_custom_edit_and_save failed=false
+ DEBUG qml: CLOCK RESULTS 7 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-clock-ui-nd9hsc9u/shell.qml"
+  INFO: Shell ID: "7c04db9b529484f542529e03412512a4" Path ID "7c04db9b529484f542529e03412512a4"
+  INFO: Saving logs to "/tmp/rusticq-clock-ui-nd9hsc9u/quickshell/by-id/0fpsh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-clock-ui-nd9hsc9u/quickshell/by-id/0fpsh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: CLOCK RELOAD PASS
+  INFO: Launching config: "/tmp/rusticq-clock-ui-nd9hsc9u/shell.qml"
+  INFO: Shell ID: "7c04db9b529484f542529e03412512a4" Path ID "7c04db9b529484f542529e03412512a4"
+  INFO: Saving logs to "/tmp/rusticq-clock-ui-nd9hsc9u/quickshell/by-id/5fqsh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-clock-ui-nd9hsc9u/quickshell/by-id/5fqsh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: CLOCK RELOAD PASS
+PASS: clock styles, clicks, locale, seconds, vertical rail, independent instances, settings edit/save/reload and safe defaults

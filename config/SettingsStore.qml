@@ -7,6 +7,29 @@ import Quickshell.Io
 Singleton {
     id: root
     property bool settingsLoaded: false
+    property var audioJack: ({enabled:false, dynamicIcon:true, microphoneBadge:true, selected:"", profiles:{}, mode:"auto", defaultMode:"auto", remember:false, autoReapply:false})
+    function loadAudioJack(value) {
+        if (!value || typeof value !== "object" || Array.isArray(value)) return;
+        const next = Object.assign({}, audioJack);
+        for (const key of ["enabled","dynamicIcon","microphoneBadge","remember","autoReapply"])
+            if (typeof value[key] === "boolean") next[key] = value[key];
+        for (const key of ["mode","defaultMode"])
+            if (["auto","headphone","force"].indexOf(value[key]) >= 0) next[key] = value[key];
+        if (typeof value.selected === "string" && /^[0-9a-f]{64}$/.test(value.selected)) next.selected = value.selected;
+        if (value.profiles && typeof value.profiles === "object" && !Array.isArray(value.profiles)) {
+            next.profiles = {};
+            for (const key of Object.keys(value.profiles)) {
+                const p = value.profiles[key];
+                if (/^[0-9a-f]{64}$/.test(key) && p && p.codec === key && /^0x[0-9a-f]{1,2}$/.test(p.pin) && /^0x[0-9a-fA-F]{8}$/.test(p.config) && ["yes","no"].indexOf(p.hint)>=0)
+                    next.profiles[key] = {codec:key,pin:p.pin,config:p.config.toLowerCase(),hint:p.hint};
+            }
+        }
+        audioJack = next;
+    }
+    function setAudioJack(key, value) {
+        const next = Object.assign({}, audioJack); next[key] = value;
+        loadAudioJack(next); save();
+    }
     property string settingsSnapshot: ""
     property string accentName: "orange"
     // Explicit opt-in: keep original Gruvbox when Aether is unavailable.
@@ -1307,6 +1330,7 @@ Singleton {
         try {
             settingsSnapshot = settingsFile.text();
             const data = JSON.parse(settingsSnapshot);
+            loadAudioJack(data.audioJack);
             loadSurfaceMaterials(data);
             loadSettingsAppearance(data);
             loadHyprSettingsPreferences(data);
@@ -1505,6 +1529,7 @@ Singleton {
         // An external import wins over stale in-memory edits during reload.
         if (ShellReload.pending) return;
         const text = JSON.stringify(Object.assign({
+            audioJack: audioJack,
             surfaceMaterialOverrides:surfaceMaterialOverrides,
             settingsWindowAppearance: settingsWindowAppearance,
             rusticSettingsWidth: rusticSettingsWidth,

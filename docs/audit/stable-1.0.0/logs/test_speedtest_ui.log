@@ -1,0 +1,23 @@
+  INFO: Launching config: "/tmp/rusticq-speedtest-ui-lbgo_hwh/shell.qml"
+  INFO: Shell ID: "13f7907682f5cd534a9302e48bdcab9a" Path ID "13f7907682f5cd534a9302e48bdcab9a"
+  INFO: Saving logs to "/tmp/rusticq-speedtest-ui-lbgo_hwh/quickshell/by-id/gcish5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-speedtest-ui-lbgo_hwh/quickshell/by-id/gcish5pt/ipc.sock"
+  WARN quickshell.network.networkmanager: Could not connect to DBus. NetworkManager backend will not work.
+ ERROR quickshell.network: Network will not work. Could not find an available backend.
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-stable-ui-home-c4io0g4_/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: SPEED TEST test_a_idle_and_sibling_card_geometry failed false phase idle error 
+ DEBUG qml: SPEED TEST test_b_real_event_states_and_shared_service failed false phase complete error 
+ DEBUG qml: SPEED TEST test_c_cancel_preserves_previous_completed_results failed false phase cancelled error 
+ DEBUG qml: SPEED TEST test_d_missing_invalid_failed_and_timeout failed false phase error error Speed test timed out. Check your connection and retry.
+ DEBUG qml: SPEED TEST test_e_offline_blocks_launch_and_allows_cancel failed false phase cancelled error 
+ DEBUG qml: SPEED TEST test_f_styles_density_palette_and_no_gauge_space failed false phase cancelled error 
+ DEBUG qml: SPEED TEST test_g_settings_controls_validation_and_persistence failed false phase cancelled error 
+ DEBUG qml: SPEED TEST RESULTS 8 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-speedtest-ui-lbgo_hwh/shell.qml"
+  INFO: Shell ID: "13f7907682f5cd534a9302e48bdcab9a" Path ID "13f7907682f5cd534a9302e48bdcab9a"
+  INFO: Saving logs to "/tmp/rusticq-speedtest-ui-lbgo_hwh/quickshell/by-id/peosh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-speedtest-ui-lbgo_hwh/quickshell/by-id/peosh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: NETWORK SETTINGS RELOAD PASS
+PASS: production cards, scrolling, states, shared results, cancel, timeout, offline, missing dependency, styles, palettes and persisted settings

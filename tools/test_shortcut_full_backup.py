@@ -16,6 +16,18 @@ HELPER = Path(__file__).resolve().parents[1] / 'scripts/rustiq-desktop-integrati
 
 
 class ShortcutArchives(unittest.TestCase):
+    def test_recorded_unmodified_media_key_uses_normal_backup_and_restore(self):
+        media='o.bind("XF86AudioRaiseVolume", "Volume up", "original-volume-up")\n'
+        original=self.original+media;self.bindings.write_text(original)
+        result=self.run_helper('shortcut','--key','XF86AudioRaiseVolume','--action','osd-volume-up')
+        self.assertEqual(result['shortcut'],'XF86AudioRaiseVolume')
+        self.assertEqual((Path(result['backup_dir'])/'config/hypr/bindings.lua').read_text(),original)
+        changed=self.bindings.read_text()
+        self.assertIn('hl.unbind("XF86AudioRaiseVolume")',changed)
+        self.assertIn('dispatch osd-volume-up',changed)
+        self.run_helper('shortcut-revert','--action','osd-volume-up')
+        self.assertEqual(self.bindings.read_text(),original)
+
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

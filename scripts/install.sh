@@ -6,14 +6,16 @@ ORIGINAL_ARGS=("$@")
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]:-}")/.." && pwd -P)"
 DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
 STATE_HOME="${XDG_STATE_HOME:-$HOME/.local/state}"
+export PATH="$HOME/.local/bin:$PATH"
 DEST="$DATA_HOME/rusticq/source"
 LAUNCHER="$HOME/.local/bin/rusticq"
 SKIP_DEPS=0
+DEPS_ONLY=0
 DRY_RUN=0
 
 usage() {
   cat <<'HELP'
-Usage: bash scripts/install.sh [--dry-run] [--skip-deps] [--prefix DIRECTORY]
+Usage: bash scripts/install.sh [--dry-run] [--skip-deps | --deps-only] [--prefix DIRECTORY]
 
 Install RusticQ as a separate user-local shell:
   ~/.local/share/rusticq/source   code, backup of previous install when upgrading
@@ -26,6 +28,7 @@ Use Settings -> Integration separately for *confirmed* permanent replacement.
 Options:
   --dry-run     Print plan only; change absolutely nothing
   --skip-deps   Never run pacman (for advanced users / offline setup)
+  --deps-only   Install and verify required dependencies, without copying RusticQ
   --prefix DIR  Put source under DIR (launcher still points to this location)
 HELP
 }
@@ -34,11 +37,16 @@ while (( $# > 0 )); do
   case "$1" in
     --dry-run) DRY_RUN=1; shift ;;
     --skip-deps) SKIP_DEPS=1; shift ;;
+    --deps-only) DEPS_ONLY=1; shift ;;
     --prefix) (( $# >= 2 )) || { echo '--prefix needs a path' >&2; exit 2; }; DEST="$2"; shift 2 ;;
     -h|--help) usage; exit 0 ;;
     *) echo "Unknown argument: $1" >&2; usage >&2; exit 2 ;;
   esac
 done
+if (( SKIP_DEPS && DEPS_ONLY )); then
+  echo '--skip-deps and --deps-only cannot be combined' >&2
+  exit 2
+fi
 
 # When piped from GitHub raw (`curl .../scripts/install.sh | bash`),
 # Bash has no project tree. Fetch the complete repository over HTTPS then
@@ -53,11 +61,16 @@ if [[ ! -f "$ROOT/shell.qml" || ! -f "$ROOT/config/dependencies.json" ]]; then
   if ! command -v python3 >/dev/null 2>&1; then
     [[ -e /etc/arch-release ]] && command -v sudo >/dev/null 2>&1 || { echo 'Python3 is required for safe archive verification' >&2; exit 1; }
     echo 'Installing Python to validate the release archive...'
-    sudo pacman -S --needed -- python
+    if command -v omarchy >/dev/null 2>&1; then
+      omarchy update
+      sudo pacman -S --needed -- python
+    else
+      sudo pacman -Syu --needed -- python
+    fi
   fi
   TEMP_SOURCE="$(mktemp -d)"
   trap 'rm -rf -- "$TEMP_SOURCE"' EXIT
-  # main must contain this Beta 1 installer before using the README curl command.
+  # main must contain this installer before advertising its remote command.
   GITHUB_ARCHIVE='https://codeload.github.com/thirteenalter/rusticq/zip/refs/heads/main'
   echo 'Downloading RusticQ source from thirteenalter/rusticq main (HTTPS)...'
   curl --fail --location --silent --show-error --retry 2 --max-time 120 \
@@ -90,6 +103,7 @@ PY_CHECK
   exit $?
 fi
 [[ -f "$ROOT/shell.qml" && -f "$ROOT/config/dependencies.json" ]] || { echo 'Not a complete RusticQ source tree' >&2; exit 1; }
+if (( ! DEPS_ONLY )); then
 [[ "$DEST" = /* ]] || { echo '--prefix must be an absolute path' >&2; exit 2; }
 [[ "$DEST" != / && "$DEST" != "$HOME" ]] || { echo 'Unsafe destination' >&2; exit 2; }
 [[ ! -L "$DEST" && ! -L "$(dirname -- "$DEST")" ]] || { echo 'Refusing symlinked install target' >&2; exit 1; }
@@ -102,8 +116,16 @@ if [[ -d "$DEST" && ! -f "$DEST/shell.qml" ]]; then
   echo "Existing directory $DEST is not a RusticQ install. Refusing overwrite." >&2
   exit 1
 fi
+fi
 
 printf 'RusticQ installation plan\n  source: %s\n  target: %s\n  launcher: %s\n' "$ROOT" "$DEST" "$LAUNCHER"
+if (( DEPS_ONLY )); then echo 'Mode: required dependencies only; source and launcher will not be copied.'; fi
+if (( SKIP_DEPS )); then
+  echo 'Required dependency installation and runtime verification skipped (--skip-deps).'
+elif command -v python3 >/dev/null 2>&1; then
+  echo 'Required Arch packages (shared with Settings -> Integration):'
+  python3 "$ROOT/scripts/rusticq-dependencies.py" core-packages
+fi
 if (( DRY_RUN )); then
   echo 'DRY RUN: no packages installed, no files written, no Omarchy startup changed.'
   exit 0
@@ -142,6 +164,12 @@ if (( ! SKIP_DEPS )); then
   else
     echo 'Core packages already installed.'
   fi
+  python3 "$ROOT/scripts/rusticq-dependencies.py" install-source-core
+  python3 "$ROOT/scripts/rusticq-dependencies.py" verify-core
+fi
+if (( DEPS_ONLY )); then
+  echo 'RusticQ required dependencies are ready. Run qs -p . to test this source.'
+  exit 0
 fi
 
 # User-local, reversible versioned backup. No modifications to ~/.config/hypr.

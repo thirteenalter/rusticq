@@ -24,7 +24,8 @@
       "seconds": 6.02,
       "log": "logs/test_settings_suite_ui.log",
       "final_targeted_rerun": true,
-      "sidebar_hover_rerun": true
+      "sidebar_hover_rerun": true,
+      "stationary_pointer_wheel_rerun": true
     },
     {
       "tool": "test_hypr_settings_ui.py",
@@ -32,7 +33,8 @@
       "seconds": 4.63,
       "log": "logs/test_hypr_settings_ui.log",
       "final_targeted_rerun": true,
-      "sidebar_hover_rerun": true
+      "sidebar_hover_rerun": true,
+      "stationary_pointer_wheel_rerun": true
     },
     {
       "tool": "test_hypr_settings.py",
@@ -157,8 +159,8 @@
     }
   ],
   "targeted_results": {
-    "settings_qml": "14 passed, 0 failed; fresh-engine reload passed",
-    "hyprland_qml": "19 passed, 0 failed",
+    "settings_qml": "16 passed, 0 failed; fresh-engine reload passed",
+    "hyprland_qml": "20 passed, 0 failed",
     "material_backend": "28 passed, including generated Lua execution against local stubs"
   },
   "sidebar_hover_checks": [
@@ -168,6 +170,13 @@
     "scroll without pointer movement",
     "window deactivation",
     "expanded/collapsed sidebar",
-    "selection independent of hover"
-  ]
+    "selection independent of hover",
+    "actual wheel down/up with stationary pointer and independently mapped row geometry"
+  ],
+  "outline_audit": {
+    "changed": false,
+    "hyprland_border_rule": 0,
+    "qml_top_highlight_px": 1,
+    "native_border_overlap_verified": false
+  }
 }

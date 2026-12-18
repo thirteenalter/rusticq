@@ -5,6 +5,8 @@ import Quickshell
 Singleton {
     id: root
     signal barPopupOpened(var owner)
+    property var shortcutRecordingOwner: null
+    readonly property bool shortcutRecordingActive: shortcutRecordingOwner!==null
     // Session capability state; persistent preferences belong to SettingsStore.
     property string glassBackend: "unknown"
     property bool glassBlurSupported: false

@@ -44,34 +44,69 @@ def validate(raw):
         width, height = obj.get('width'), obj.get('height')
         if not all(isinstance(n, (int, float)) and not isinstance(n, bool) and 320 <= n <= 16000 for n in (width, height)):
             raise ValueError(f'{name}: invalid logical geometry')
+        transform = obj.get('transform', 0)
+        if type(transform) is not int or not 0 <= transform <= 7:
+            raise ValueError(f'{name}: invalid display transform')
+        enabled, mirror = obj.get('enabled', True), obj.get('mirror', '')
+        if type(enabled) is not bool or not isinstance(mirror, str) or (mirror and not NAME.fullmatch(mirror)):
+            raise ValueError(f'{name}: invalid projection state')
         displays.append(dict(name=name, mode=mode, x=round(x), y=round(y), scale=float(scale),
-                             width=width, height=height))
+                             width=width, height=height, enabled=enabled, mirror=mirror, transform=transform))
+    independent = {d['name'] for d in displays if d['enabled'] and not d['mirror']}
+    if not independent:
+        raise ValueError('At least one independent display must remain enabled')
+    for d in displays:
+        if d['mirror'] and (not d['enabled'] or d['mirror'] not in independent or d['mirror'] == d['name']):
+            raise ValueError('Mirror target must be another enabled independent display')
     for i, a in enumerate(displays):
         for b in displays[i + 1:]:
-            if (a['x'] < b['x'] + b['width']/b['scale'] - 1 and
-                a['x'] + a['width']/a['scale'] > b['x'] + 1 and
-                a['y'] < b['y'] + b['height']/b['scale'] - 1 and
-                a['y'] + a['height']/a['scale'] > b['y'] + 1):
+            if not a['enabled'] or not b['enabled'] or a['mirror'] or b['mirror']:
+                continue
+            if (a['x'] < b['x'] + logical_size(b)[0] - 1 and
+                a['x'] + logical_size(a)[0] > b['x'] + 1 and
+                a['y'] < b['y'] + logical_size(b)[1] - 1 and
+                a['y'] + logical_size(a)[1] > b['y'] + 1):
                 raise ValueError(f'Monitors {a["name"]} and {b["name"]} overlap. Move them apart.')
     return displays
 
 
+def logical_size(display):
+    width, height = display['width'], display['height']
+    if display.get('transform', 0) % 2:
+        width, height = height, width
+    return width/display['scale'], height/display['scale']
+
+
+def ordered(displays):
+    # Enable the destination before disabling the screen hosting Settings.
+    return sorted(displays, key=lambda d: (not d.get('enabled', True), bool(d.get('mirror'))))
+
+
 def make_lua(displays):
-    return '\n'.join('hl.monitor({ output = %s, mode = %s, position = %s, scale = %s })' % (
-        json.dumps(d['name']), json.dumps(d['mode']), json.dumps(f'{d["x"]}x{d["y"]}'),
-        format(d['scale'], '.3f').rstrip('0').rstrip('.')) for d in displays) + '\n'
+    lines = []
+    for d in ordered(displays):
+        if not d.get('enabled', True):
+            lines.append('hl.monitor({ output = %s, disabled = true })' % json.dumps(d['name']))
+            continue
+        lines.append('hl.monitor({ output = %s, mode = %s, position = %s, scale = %s, disabled = false, mirror = %s, transform = %s })' % (
+            json.dumps(d['name']), json.dumps(d['mode']), json.dumps(f'{d["x"]}x{d["y"]}'),
+            format(d['scale'], '.3f').rstrip('0').rstrip('.'), json.dumps(d.get('mirror', '')), d.get('transform', 0)))
+    return '\n'.join(lines) + '\n'
 
 
 def make_keyword_specs(displays):
     specs = []
-    for d in displays:
+    for d in ordered(displays):
+        if not d.get('enabled', True):
+            specs.append(d['name'] + ',disable')
+            continue
         mode = d['mode'].replace('Hz', '')
-        specs.append(f"{d['name']},{mode},{d['x']}x{d['y']},{format(d['scale'], '.3f').rstrip('0').rstrip('.')}")
+        specs.append(f"{d['name']},{mode},{d['x']}x{d['y']},{format(d['scale'], '.3f').rstrip('0').rstrip('.')},mirror,{d.get('mirror', '')},transform,{d.get('transform', 0)}")
     return specs
 
 
 def readback():
-    result = subprocess.run(['hyprctl', '-j', 'monitors'], capture_output=True, text=True, timeout=8)
+    result = subprocess.run(['hyprctl', '-j', 'monitors', 'all'], capture_output=True, text=True, timeout=8)
     if result.returncode != 0:
         raise RuntimeError('Monitor commands sent, but readback failed: ' + result.stderr[:250])
     return {m.get('name'): m for m in json.loads(result.stdout)}
@@ -81,10 +116,23 @@ def mismatches_for(monitors, active):
     mismatches = []
     for expected in monitors:
         actual = active.get(expected['name'])
+        if not actual and not expected.get('enabled', True):
+            continue
         if not actual:
             mismatches.append(expected['name'] + ' not active')
             continue
-        if abs(actual.get('x', 0) - expected['x']) > 1 or abs(actual.get('y', 0) - expected['y']) > 1:
+        if not expected.get('enabled', True):
+            if not actual.get('disabled', False):
+                mismatches.append(expected['name'] + ' still enabled')
+            continue
+        if actual.get('disabled', False):
+            mismatches.append(expected['name'] + ' is disabled')
+            continue
+        if int(actual.get('transform', 0)) != expected.get('transform', 0):
+            mismatches.append(expected['name'] + ' transform unchanged')
+        if mirror_name(actual, active) != expected.get('mirror', ''):
+            mismatches.append(expected['name'] + ' mirror route unchanged')
+        if not expected.get('mirror') and (abs(actual.get('x', 0) - expected['x']) > 1 or abs(actual.get('y', 0) - expected['y']) > 1):
             mismatches.append(expected['name'] + ' position unchanged')
         if abs(float(actual.get('scale', 1)) - expected['scale']) > 0.02:
             mismatches.append(expected['name'] + ' scale unchanged')
@@ -112,16 +160,33 @@ def apply_with_keyword(specs):
             raise RuntimeError('Hyprland keyword monitor failed: ' + response[:450])
 
 
+def mirror_name(monitor, active):
+    value = monitor.get('mirrorOf', monitor.get('mirror', ''))
+    if isinstance(value, str):
+        return value if value in active else ''
+    if type(value) is int and value >= 0:
+        return next((name for name, item in active.items() if item.get('id') == value), '')
+    return ''
+
+
 def from_active(active):
-    """Use the compositor as the source of truth for safe rollback."""
-    if isinstance(active, dict):
-        values = active.values()
-    else:
-        values = active
-    return [dict(name=str(m['name']), width=m['width'], height=m['height'],
-                 x=round(m['x']), y=round(m['y']), scale=float(m['scale']),
-                 mode=f"{m['width']}x{m['height']}@{float(m.get('refreshRate', 60)):.2f}")
-            for m in values if m.get('name') and m.get('width', 0) > 0]
+    """Include disabled connectors and mirror routes in recovery snapshots."""
+    if not isinstance(active, dict):
+        active = {m['name']: m for m in active if m.get('name')}
+    rows = []
+    for m in active.values():
+        if not m.get('name'):
+            continue
+        width, height = m.get('width', 0), m.get('height', 0)
+        rate = float(m.get('refreshRate') or 60)
+        if width <= 0 or height <= 0:
+            available = next((re.match(r'(\d+)x(\d+)@(\d+(?:\.\d+)?)', v) for v in m.get('availableModes', []) if re.match(r'(\d+)x(\d+)@(\d+(?:\.\d+)?)', v)), None)
+            width, height, rate = (int(available[1]), int(available[2]), float(available[3])) if available else (1920, 1080, 60)
+        rows.append(dict(name=str(m['name']), width=width, height=height,
+                         x=round(m.get('x', 0)), y=round(m.get('y', 0)), scale=float(m.get('scale') or 1),
+                         mode=f'{width}x{height}@{rate:.2f}', enabled=not m.get('disabled', False),
+                         mirror=mirror_name(m, active), transform=int(m.get('transform', 0))))
+    return rows
 
 
 def apply_live(target):

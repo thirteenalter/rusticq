@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell.Services.Pipewire
 import "../config"
+import "../services"
 
 Item {
     id: root
@@ -19,12 +20,23 @@ Item {
         id: row
         anchors.centerIn: parent
         spacing: root.cleanStyle ? Theme.barIconTextGap : 5
-        Icon {
-            icon: !root.available || root.sink.audio.muted ? "\ue04f" : root.percentage <= 1 ? "\ue04e" : root.percentage < 55 ? "\ue04d" : "\ue050"
-            font.pixelSize: Theme.barSymbolSize
-            color: Theme.foreground
+        Item {
             Layout.preferredWidth: root.iconSlotWidth
+            implicitHeight: Theme.barSymbolSize
             Layout.alignment: Qt.AlignVCenter
+            Icon {
+                anchors.centerIn: parent
+                icon: SettingsStore.audioJack.dynamicIcon ? AudioJackService.deviceIcon : !root.available || root.sink.audio.muted ? "\ue04f" : root.percentage <= 1 ? "\ue04e" : root.percentage < 55 ? "\ue04d" : "\ue050"
+                font.pixelSize: Theme.barSymbolSize
+                color: Theme.foreground
+            }
+            Icon {
+                anchors.right: parent.right; anchors.bottom: parent.bottom
+                visible: (SettingsStore.audioJack.dynamicIcon && root.available && root.sink.audio.muted) || (SettingsStore.audioJack.microphoneBadge && AudioJackService.applied)
+                icon: root.available && root.sink.audio.muted ? "\ue04f" : "\ue029"
+                font.pixelSize: Math.max(9, Theme.barSymbolSize * .55)
+                color: Theme.accent
+            }
         }
         GlassLabel {
             visible: root.showValue

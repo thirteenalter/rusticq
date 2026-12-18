@@ -149,8 +149,8 @@ PanelWindow {
                     Repeater {
                         model: [
                             {icon:"\ue8b6",label:"Launcher",enabled:true,command:[]},
-                            {icon:"\ue2c7",label:"Files",enabled:SettingsStore.dockFiles,command:["sh", "-c", "xdg-open \"$HOME\""]},
-                            {icon:"\ue80b",label:"Browser",enabled:SettingsStore.dockBrowser,command:["sh", "-c", "xdg-open https://www.google.com"]},
+                            {icon:"\ue2c7",label:"Files",enabled:SettingsStore.dockFiles,command:["sh", Quickshell.shellPath("scripts/rustiq-menu-action.sh"), "dock-files"]},
+                            {icon:"\ue80b",label:"Browser",enabled:SettingsStore.dockBrowser,command:["sh", Quickshell.shellPath("scripts/rustiq-menu-action.sh"), "dock-browser"]},
                             {icon:"\ue8b8",label:"Settings",enabled:SettingsStore.dockSettings,command:[]},
                             {icon:"\uf500",label:"Monitor",enabled:SettingsStore.dockTaskView,command:[],action:"system-monitor"},
                             {icon:"\uf371",label:"AI",enabled:SettingsStore.dockAI,command:[]}

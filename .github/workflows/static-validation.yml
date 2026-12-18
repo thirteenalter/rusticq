@@ -25,6 +25,28 @@ jobs:
         run: python3 -m unittest discover -s tools -p 'test_beta2*.py' -v
       - name: Release manifests and historical version comparisons
         run: python3 -m unittest discover -s tools -p 'test_*versioning.py' -v
+      - name: Bar layouts, Cloud AI and shell update regression checks
+        run: |
+          python3 -B tools/check-bar-modes.py
+          python3 -B tools/test_cloud_ai.py
+          python3 -B -m unittest discover -s tools -p 'test_shell_updates*.py' -v
+          python3 -B -m unittest discover -s tools -p 'test_gui_auth_release_picker.py' -v
+      - name: Smart Audio Jack mock hardware transactions
+        run: python3 -B tools/test_audio_jack.py
+      - name: Built-in shortcut profiles and reversible integration
+        run: |
+          python3 -B tools/test_shortcut_defaults.py
+          python3 -B tools/test_shortcut_lua_compat.py
+          python3 -B tools/test_shortcut_full_backup.py
+          python3 -B tools/test_rusticq_desktop_tools.py
+          python3 -B tools/test_rc5_setup_dependencies.py
+          python3 -B tools/test_installer_required.py
+          python3 -B tools/test_portable_shortcuts.py
+          python3 -B tools/test_tool_sources.py
+      - name: Display projection and timed recovery contracts
+        run: |
+          python3 -B tools/test_display_projection.py
+          python3 -B tools/test_beta1_live_displays_confirmation.py
       - name: Phase 1 regression tests
         run: |
           python3 -m unittest discover -s tools -p 'test_beta1_feature_batch.py' -v

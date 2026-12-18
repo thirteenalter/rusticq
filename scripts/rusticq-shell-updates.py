@@ -40,6 +40,8 @@ OMIT = {'.git', '.venv', '__pycache__', '.pytest_cache', 'node_modules', 'dist',
 PRIVATE = {'user-settings.json', 'app-usage.json', '.env', '.env.local'}
 PRESERVE = {'user-settings.json', 'app-usage.json'}
 VERSION_RE = re.compile(r'^(?:v?beta)[-_]?(\d+)$', re.I)
+STABLE_VERSION_RE = re.compile(r'^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$', re.I)
+LEGACY_VERSION_RE = re.compile(r'^(?:rustiq-)?(alpha|beta)-([1-9]\d*)(?:-rc-?([1-9]\d*))?$', re.I)
 REQUIRED = ['shell.qml', 'config/SettingsStore.qml', 'scripts/rustiq-desktop-integration.py',
             'modules/settings/pages/SettingsIntegrationPage.qml']
 
@@ -93,14 +95,29 @@ def source_version(path):
     return tag if re.fullmatch(r'[A-Za-z0-9._-]{1,50}', tag) else ''
 
 
+def version_key(tag):
+    """Stable releases follow legacy betas/alphas; compare each channel numerically."""
+    stable = STABLE_VERSION_RE.fullmatch(tag or '')
+    if stable:
+        return (2, *(int(part) for part in stable.groups()), True, 0)
+    legacy = LEGACY_VERSION_RE.fullmatch(tag or '')
+    if legacy:
+        channel, number, candidate = legacy.groups()
+        return (1 if channel.lower() == 'beta' else 0, int(number), 0, 0,
+                candidate is None, int(candidate or 0))
+    beta = VERSION_RE.fullmatch(tag or '')
+    if beta:
+        return (1, int(beta.group(1)), 0, 0, True, 0)
+    return None
+
+
 def version_relation(candidate, current):
-    """Compare known beta-N tags only; unknown/non-beta tags are incomparable."""
-    incoming = VERSION_RE.fullmatch(candidate or '')
-    active = VERSION_RE.fullmatch(current or '')
-    if not incoming or not active:
+    """Compare stable and legacy release tags; unknown formats remain incomparable."""
+    incoming = version_key(candidate)
+    active = version_key(current)
+    if incoming is None or active is None:
         return None
-    i, a = int(incoming.group(1)), int(active.group(1))
-    return -1 if i < a else 1 if i > a else 0
+    return -1 if incoming < active else 1 if incoming > active else 0
 
 
 def effective_version(target, cache=None):
@@ -237,6 +254,13 @@ def releases_get(tag=''):
     return data
 
 
+def checksum_asset(release):
+    """Recognize generic checksum files and the release builder's labeled output."""
+    return next((asset for asset in release.get('assets', []) if isinstance(asset, dict)
+                 and (str(asset.get('name', '')).upper() in ('SHA256SUMS', 'SHA256SUMS.TXT', 'CHECKSUMS.SHA256')
+                      or str(asset.get('name', '')).upper().endswith('-SHA256SUMS.TXT'))), None)
+
+
 def choose_full_asset(release):
     assets = [a for a in release.get('assets', []) if isinstance(a, dict)
               and a.get('state') == 'uploaded' and a.get('name', '').lower().endswith('.zip')
@@ -245,9 +269,7 @@ def choose_full_asset(release):
     preferred = [a for a in assets if a['name'].lower().endswith('-full.zip')]
     if not preferred:
         preferred = [a for a in assets if a['name'].lower() in ('quickshell.zip', 'rusticq.zip')]
-    checksum_assets = any(str(a.get('name', '')).upper() in ('SHA256SUMS', 'SHA256SUMS.TXT', 'CHECKSUMS.SHA256')
-                          for a in release.get('assets', []) if isinstance(a, dict))
-    if preferred and (str(preferred[0].get('digest','')).startswith('sha256:') or checksum_assets):
+    if preferred and (str(preferred[0].get('digest','')).startswith('sha256:') or checksum_asset(release)):
         return preferred[0]
     # GitHub always offers a source snapshot, even when the maintainer has not
     # uploaded binary release assets. Explicitly identify this as NOT possessing
@@ -323,6 +345,7 @@ def check_updates(tag='', target='dev'):
     summary['current_version'] = current
     message = ('GitHub release is OLDER than your selected local source; this would downgrade it.' if downgrade else
                'A newer GitHub release is available. Confirm before installing.' if available else
+               'GitHub release matches this target.' if comparison == 0 else
                'GitHub tag matches this target.' if current and current == summary['tag'] else
                'GitHub Release found. Current source version is unknown; review before installing.' if not current else
                'A different GitHub release was found; version order is unknown, review before installing.')
@@ -417,8 +440,7 @@ def verify_checksum(archive, release, asset):
         expected = expected[7:]
     else:
         # Checksum file published as part of same Release if GitHub digest field isn't present.
-        checksum = next((a for a in release.get('assets', []) if a.get('name','').upper() in ('SHA256SUMS','SHA256SUMS.TXT','CHECKSUMS.SHA256')),
-                        None)
+        checksum = checksum_asset(release)
         if not checksum:
             raise UpdateError('Full ZIP has no published SHA256 digest or SHA256SUMS asset. Refusing unverified automatic installation.')
         checks = curl_bytes(checksum.get('browser_download_url',''), 200_000).decode('utf8', 'replace')
@@ -625,7 +647,7 @@ def rollback(confirm, target='installed'):
 def run():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('command', choices=['status','check','releases','reapply-local','update-shell','rollback'])
-    parser.add_argument('--tag', default='', help='Specific published GitHub Release tag, e.g. beta-4')
+    parser.add_argument('--tag', default='', help='Specific published GitHub Release tag, e.g. v1.0.0')
     parser.add_argument('--confirm', default='')
     parser.add_argument('--target', choices=['installed','dev'], default='installed')
     args = parser.parse_args()

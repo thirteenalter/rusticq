@@ -7,7 +7,11 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-TAG = re.compile(r'(?P<legacy>rustiq-)?(?P<channel>alpha|beta)-(?P<number>[1-9]\d*)(?:-rc-?(?P<candidate>[1-9]\d*))?')
+TAG = re.compile(
+    r'(?:(?P<legacy>rustiq-)?(?P<channel>alpha|beta)-(?P<number>[1-9]\d*)'
+    r'(?:-rc-?(?P<candidate>[1-9]\d*))?'
+    r'|v(?P<major>0|[1-9]\d*)\.(?P<minor>0|[1-9]\d*)\.(?P<patch>0|[1-9]\d*))'
+)
 
 
 def read_tag(root=ROOT):
@@ -33,10 +37,10 @@ def load_manifest(root, tag):
         raise ValueError('Unsupported release manifest schema: ' + str(relative))
     if data.get('tag') != tag:
         raise ValueError('Release manifest tag does not match its filename: ' + str(relative))
-    channel = match['channel']
-    number = int(match['number'])
+    channel = match['channel'] or 'stable'
+    number = int(match['number'] or match['major'])
     candidate = int(match['candidate']) if match['candidate'] else None
-    name = channel.title() + ' ' + str(number) + (' RC' + str(candidate) if candidate else '')
+    name = tag[1:] if channel == 'stable' else channel.title() + ' ' + str(number) + (' RC' + str(candidate) if candidate else '')
     if data.get('name') != name:
         raise ValueError('Release name does not match its tag: ' + str(relative))
     if not isinstance(data.get('minimumQuickshell'), str) or not re.fullmatch(r'\d+\.\d+\.\d+', data['minimumQuickshell']):
@@ -64,6 +68,14 @@ def current_release(root=ROOT):
     return load_manifest(root, read_tag(root))
 
 
+def release_order(release):
+    match = TAG.fullmatch(release['tag'])
+    if release['channel'] == 'stable':
+        return (2, int(match['major']), int(match['minor']), int(match['patch']), True, 0)
+    return (1 if release['channel'] == 'beta' else 0, release['number'], 0, 0,
+            release['candidate'] is None, release['candidate'] or 0)
+
+
 def release_catalog(root=ROOT):
     current = current_release(root)
     releases = [current]
@@ -75,8 +87,7 @@ def release_catalog(root=ROOT):
             releases.append(load_manifest(root, path.stem))
         except (OSError, ValueError) as exc:
             warnings.append('Unable to load ' + path.name + ': ' + str(exc))
-    releases.sort(key=lambda release: (release['channel'] == 'beta', release['number'],
-                                      release['candidate'] is None, release['candidate'] or 0), reverse=True)
+    releases.sort(key=release_order, reverse=True)
     return dict(current=current, releases=releases, warnings=warnings)
 
 

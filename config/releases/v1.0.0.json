@@ -1,0 +1,20 @@
+{
+    "schemaVersion": 1,
+    "tag": "v1.0.0",
+    "name": "1.0.0",
+    "date": "2026-11-27",
+    "minimumQuickshell": "0.3.1",
+    "summary": "The first stable RusticQ release, consolidating the desktop shell and its settings suite.",
+    "changes": [
+        "Five bar layouts, four screen edges, per-monitor panels and persistent layout controls.",
+        "Launcher Studio, desktop widgets, dock, Quick Control and optional RAGE glass materials.",
+        "A shared settings suite for RusticQ and Hyprland, with theme-following palettes and responsive controls.",
+        "Native shortcut recording, verified shortcut backups and hardware-aware System OSD status.",
+        "Clock timers, alarms, calendar activities, Quick Modes and recording indicators.",
+        "Stable semantic version tags are supported by About, the CLI, release archives and shell update comparisons.",
+        "Historical Alpha and Beta releases remain available in About; selecting them for updates reports a downgrade."
+    ],
+    "notes": [
+        "changelog/V1.0.0.md"
+    ]
+}

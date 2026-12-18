@@ -986,7 +986,7 @@ ColumnLayout {
 
     SettingsSection {
         heading: "Make RusticQ permanent"
-        description: "Only for detected Omarchy Quattro devices. Automatically back up startup and configuration before permanent replacement; restore later."
+        description: "Only for detected Omarchy Quattro devices. Back up startup and configuration before permanent replacement. New installs include RusticQ Default keyboard shortcuts."
         symbol: "\ue8b8"
         Rectangle {
             Layout.fillWidth: true
@@ -1133,7 +1133,7 @@ ColumnLayout {
         GlassLabel {
             Layout.fillWidth: true; wrapMode: Text.WordWrap
             text: root.info.compatibility && root.info.compatibility.omarchy_detected && root.info.compatibility.launcher_intercept_supported ?
-                "Omarchy Quattro detected · " + (root.info.omarchy_backup_ready ? "backup available" : "backup will be created/verified before install") + ". Type ENABLE RUSTICQ and confirm to reinstall even after Restore Omarchy." :
+                "Omarchy Quattro detected · " + (root.info.omarchy_backup_ready ? "backup available" : "backup will be created/verified before install") + ". New installs include Super + Space for Launcher and Super + Enter for Terminal. Existing RusticQ shortcuts are kept. Type ENABLE RUSTICQ to install." :
                 "Omarchy Quattro startup has not been verified. No automatic backup or permanent install will run."
             color: root.settingsTheme.contentMuted; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12)
         }

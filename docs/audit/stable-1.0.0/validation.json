@@ -1,0 +1,997 @@
+{
+  "release": "v1.0.0",
+  "date": "2026-11-27",
+  "result": "release_checks_passed_with_known_test_suite_failures",
+  "runtime": {
+    "installedQuickshell": "Quickshell 0.3.2 (revision 2b4501a282689792b62e94f3fb30d8f512324fe6, distributed by Omarchy)",
+    "minimumCompatibility": "0.3.1",
+    "mode": "offscreen QML/software rendering and offline Python/Node checks",
+    "liveDesktopTested": false
+  },
+  "releaseChecks": {
+    "passed": 15,
+    "failed": 0,
+    "unittestCases": 122,
+    "checks": [
+      {
+        "name": "verify-static",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/verify-static.py"
+        ],
+        "exit_code": 0,
+        "seconds": 1.69,
+        "log": "logs/verify-static.log",
+        "tests": null
+      },
+      {
+        "name": "check-bar-modes",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/check-bar-modes.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.03,
+        "log": "logs/check-bar-modes.log",
+        "tests": null
+      },
+      {
+        "name": "test_cloud_ai",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_cloud_ai.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.15,
+        "log": "logs/test_cloud_ai.log",
+        "tests": null
+      },
+      {
+        "name": "ci-glass",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_glassmorphism.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.18,
+        "log": "logs/ci-glass.log",
+        "tests": 28
+      },
+      {
+        "name": "ci-launcher-studio",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_launcher_studio.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.11,
+        "log": "logs/ci-launcher-studio.log",
+        "tests": 7
+      },
+      {
+        "name": "ci-dock-layout",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_dock_launcher_layout_fix.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.13,
+        "log": "logs/ci-dock-layout.log",
+        "tests": null
+      },
+      {
+        "name": "ci-updater-launcher",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_updater_launcher_fix.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.08,
+        "log": "logs/ci-updater-launcher.log",
+        "tests": null
+      },
+      {
+        "name": "ci-beta2",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_beta2*.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "seconds": 0.21,
+        "log": "logs/ci-beta2.log",
+        "tests": 12
+      },
+      {
+        "name": "ci-versioning",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_*versioning.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "seconds": 14.8,
+        "log": "logs/ci-versioning.log",
+        "tests": 23
+      },
+      {
+        "name": "ci-shell-updates",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tools",
+          "-p",
+          "test_shell_updates*.py",
+          "-v"
+        ],
+        "exit_code": 0,
+        "seconds": 0.34,
+        "log": "logs/ci-shell-updates.log",
+        "tests": 17
+      },
+      {
+        "name": "ci-release-picker",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_gui_auth_release_picker.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.18,
+        "log": "logs/ci-release-picker.log",
+        "tests": 7
+      },
+      {
+        "name": "ci-feature-batch",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_beta1_feature_batch.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.48,
+        "log": "logs/ci-feature-batch.log",
+        "tests": 10
+      },
+      {
+        "name": "ci-doctor",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_phase1_doctor_guard.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.18,
+        "log": "logs/ci-doctor.log",
+        "tests": 7
+      },
+      {
+        "name": "test_beta1",
+        "command": [
+          "/usr/bin/python3",
+          "-B",
+          "tools/test_beta1.py"
+        ],
+        "exit_code": 0,
+        "seconds": 0.19,
+        "log": "logs/test_beta1.log",
+        "tests": 11
+      },
+      {
+        "name": "installer-syntax",
+        "command": [
+          "bash",
+          "-n",
+          "scripts/install.sh",
+          "scripts/bootstrap.sh"
+        ],
+        "exit_code": 0,
+        "seconds": 0.0,
+        "log": "logs/installer-syntax.log",
+        "tests": null
+      }
+    ]
+  },
+  "offscreenUi": {
+    "suites": 19,
+    "passed": 17,
+    "failed": 2,
+    "checks": [
+      {
+        "module": "test_release_about_ui",
+        "command": "/usr/bin/python3 -B tools/test_release_about_ui.py",
+        "exit_code": 0,
+        "seconds": 3.1,
+        "isolated_attempt_exit_code": 1,
+        "rerun_command": "python3 -B tools/test_release_about_ui.py",
+        "note": "A rerun with the normal session environment passed both history selection and metadata error recovery. The fully isolated outer environment failed IPC with QLocalSocket::SocketAccessError."
+      },
+      {
+        "module": "test_settings_suite_ui",
+        "command": "/usr/bin/python3 -B tools/test_settings_suite_ui.py",
+        "exit_code": 0,
+        "seconds": 9.53,
+        "log": "logs/test_settings_suite_ui.log"
+      },
+      {
+        "module": "test_hypr_settings_ui",
+        "command": "/usr/bin/python3 -B tools/test_hypr_settings_ui.py",
+        "exit_code": 0,
+        "seconds": 5.88,
+        "log": "logs/test_hypr_settings_ui.log"
+      },
+      {
+        "module": "test_shortcut_recorder",
+        "command": "/usr/bin/python3 -B tools/test_shortcut_recorder.py",
+        "exit_code": 0,
+        "seconds": 0.55,
+        "log": "logs/test_shortcut_recorder.log"
+      },
+      {
+        "module": "test_system_osd_ui",
+        "command": "/usr/bin/python3 -B tools/test_system_osd_ui.py",
+        "exit_code": 0,
+        "seconds": 3.01,
+        "log": "logs/test_system_osd_ui.log"
+      },
+      {
+        "module": "test_bar_padding_ui",
+        "command": "/usr/bin/python3 -B tools/test_bar_padding_ui.py",
+        "exit_code": 0,
+        "seconds": 7.76,
+        "log": "logs/test_bar_padding_ui.log"
+      },
+      {
+        "module": "test_launcher_studio_ui",
+        "command": "/usr/bin/python3 -B tools/test_launcher_studio_ui.py",
+        "exit_code": 0,
+        "seconds": 7.93,
+        "log": "logs/test_launcher_studio_ui.log"
+      },
+      {
+        "module": "test_quick_control_ui",
+        "command": "/usr/bin/python3 -B tools/test_quick_control_ui.py",
+        "exit_code": 0,
+        "seconds": 13.43,
+        "log": "logs/test_quick_control_ui.log"
+      },
+      {
+        "module": "test_surface_spacing_ui",
+        "command": "/usr/bin/python3 -B tools/test_surface_spacing_ui.py",
+        "exit_code": 0,
+        "seconds": 5.13,
+        "log": "logs/test_surface_spacing_ui.log"
+      },
+      {
+        "module": "test_speedtest_ui",
+        "command": "/usr/bin/python3 -B tools/test_speedtest_ui.py",
+        "exit_code": 0,
+        "seconds": 5.61,
+        "log": "logs/test_speedtest_ui.log"
+      },
+      {
+        "module": "test_clock_ui",
+        "command": "/usr/bin/python3 -B tools/test_clock_ui.py",
+        "exit_code": 0,
+        "seconds": 1.97,
+        "log": "logs/test_clock_ui.log"
+      },
+      {
+        "module": "test_clock_timer_ui",
+        "command": "/usr/bin/python3 -B tools/test_clock_timer_ui.py",
+        "exit_code": 1,
+        "seconds": 0.51,
+        "log": "logs/test_clock_timer_ui.log",
+        "note": "This offscreen fixture does not provide the PanelWindow backend now required by IndicatorPopup. No timer assertion ran."
+      },
+      {
+        "module": "test_clock_alarm_modes_ui",
+        "command": "/usr/bin/python3 -B tools/test_clock_alarm_modes_ui.py",
+        "exit_code": 1,
+        "seconds": 7.23,
+        "log": "logs/test_clock_alarm_modes_ui.log",
+        "note": "12 feature checks passed; the settings navigation assertion expects the previous system/home grouping and fails against the current settings suite."
+      },
+      {
+        "module": "test_calendar_notes_ui",
+        "command": "/usr/bin/python3 -B tools/test_calendar_notes_ui.py",
+        "exit_code": 0,
+        "seconds": 1.94,
+        "log": "logs/test_calendar_notes_ui.log"
+      },
+      {
+        "module": "test_wifi_audio_ui",
+        "command": "/usr/bin/python3 -B tools/test_wifi_audio_ui.py",
+        "exit_code": 0,
+        "seconds": 4.69,
+        "log": "logs/test_wifi_audio_ui.log"
+      },
+      {
+        "module": "test_glassmorphism_ui",
+        "command": "/usr/bin/python3 -B tools/test_glassmorphism_ui.py",
+        "exit_code": 0,
+        "seconds": 2.08,
+        "log": "logs/test_glassmorphism_ui.log"
+      },
+      {
+        "module": "test_rage_native_palette",
+        "command": "/usr/bin/python3 -B tools/test_rage_native_palette.py",
+        "exit_code": 0,
+        "seconds": 1.02,
+        "log": "logs/test_rage_native_palette.log"
+      },
+      {
+        "module": "test_recording_indicator_ui",
+        "command": "/usr/bin/python3 -B tools/test_recording_indicator_ui.py",
+        "exit_code": 0,
+        "seconds": 3.88,
+        "log": "logs/test_recording_indicator_ui.log"
+      },
+      {
+        "module": "test_motion_ui",
+        "command": "/usr/bin/python3 -B tools/test_motion_ui.py",
+        "exit_code": 0,
+        "seconds": 3.89,
+        "log": "logs/test_motion_ui.log"
+      }
+    ],
+    "aboutPreview": "about.png"
+  },
+  "broadUnitSweep": {
+    "modules": 61,
+    "tests": 476,
+    "failedModules": 15,
+    "checks": [
+      {
+        "module": "test_audio_peak",
+        "command": "/usr/bin/python3 -B -m unittest test_audio_peak -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 3,
+        "seconds": 0.21
+      },
+      {
+        "module": "test_beta1",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1 -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 11,
+        "seconds": 0.25,
+        "rerun_command": [
+          "python3",
+          "-B",
+          "tools/test_beta1.py"
+        ]
+      },
+      {
+        "module": "test_beta1_canonical_swaybg_bar",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_canonical_swaybg_bar -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 3,
+        "seconds": 0.24,
+        "failed_tests": [
+          "FAIL: test_store_preserves_legacy_positions_when_new_bar_icon_is_inserted (test_beta1_canonical_swaybg_bar.CanonicalBeta1.test_store_preserves_legacy_positions_when_new_bar_icon_is_inserted)",
+          "FAIL: test_ui_shortcuts_deps_and_memory_controls (test_beta1_canonical_swaybg_bar.CanonicalBeta1.test_ui_shortcuts_deps_and_memory_controls)"
+        ],
+        "failure_messages": [
+          "AssertionError: 1 != 0 : [eval]:35",
+          "ReferenceError: setBarVisibilityMode is not defined",
+          "AssertionError: 'visible: SettingsStore.barVisible'"
+        ]
+      },
+      {
+        "module": "test_beta1_drag_insert_placeholder",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_drag_insert_placeholder -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 4,
+        "seconds": 0.22,
+        "failed_tests": [
+          "FAIL: test_combined_release_mutates_actual_store_for_both_modes (test_beta1_drag_insert_placeholder.DragInsertTests.test_combined_release_mutates_actual_store_for_both_modes)",
+          "FAIL: test_persisted_insertion_shifts_icons_not_swaps (test_beta1_drag_insert_placeholder.DragInsertTests.test_persisted_insertion_shifts_icons_not_swaps)"
+        ],
+        "failure_messages": [
+          "AssertionError: 1 != 0 : [eval]:20",
+          "ReferenceError: normalizeBarOrder is not defined",
+          "AssertionError: 1 != 0 : [eval]:21",
+          "ReferenceError: normalizeBarOrder is not defined"
+        ]
+      },
+      {
+        "module": "test_beta1_feature_batch",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_feature_batch -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 10,
+        "seconds": 0.66
+      },
+      {
+        "module": "test_beta1_gui_packages_backup",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_gui_packages_backup -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 8,
+        "seconds": 0.22
+      },
+      {
+        "module": "test_beta1_live_displays_confirmation",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_live_displays_confirmation -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 12,
+        "seconds": 0.17
+      },
+      {
+        "module": "test_beta1_multisource_power",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_multisource_power -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 10,
+        "seconds": 0.27
+      },
+      {
+        "module": "test_beta1_package_search_hotfix",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_package_search_hotfix -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 10,
+        "seconds": 0.22
+      },
+      {
+        "module": "test_beta1_phase4_widgets_bar",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_phase4_widgets_bar -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 7,
+        "seconds": 0.23
+      },
+      {
+        "module": "test_beta1_power_alignment_grid",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_power_alignment_grid -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 5,
+        "seconds": 0.09,
+        "failed_tests": [
+          "FAIL: test_window_still_uses_original_wayland_overlay (test_beta1_power_alignment_grid.PowerGridAlignment.test_window_still_uses_original_wayland_overlay)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'focusable: true'"
+        ]
+      },
+      {
+        "module": "test_beta1_power_alignment_omarchy",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_power_alignment_omarchy -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 5,
+        "seconds": 0.15,
+        "failed_tests": [
+          "FAIL: test_menu_uses_consistent_columns_and_no_x (test_beta1_power_alignment_omarchy.PowerMenuAlignmentTests.test_menu_uses_consistent_columns_and_no_x)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'radius: Theme.sectionRadius'"
+        ]
+      },
+      {
+        "module": "test_beta1_ventoy_end_to_end",
+        "command": "/usr/bin/python3 -B -m unittest test_beta1_ventoy_end_to_end -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 2,
+        "seconds": 0.27,
+        "failed_tests": [
+          "FAIL: test_power_border_and_close_control (test_beta1_ventoy_end_to_end.EndToEndSearch.test_power_border_and_close_control)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'radius: Theme.sectionRadius'"
+        ]
+      },
+      {
+        "module": "test_beta2_launcher_tools",
+        "command": "/usr/bin/python3 -B -m unittest test_beta2_launcher_tools -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 9,
+        "seconds": 0.17
+      },
+      {
+        "module": "test_beta2_release_fuzzy",
+        "command": "/usr/bin/python3 -B -m unittest test_beta2_release_fuzzy -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 3,
+        "seconds": 0.19
+      },
+      {
+        "module": "test_beta3_features",
+        "command": "/usr/bin/python3 -B -m unittest test_beta3_features -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 13,
+        "seconds": 0.2
+      },
+      {
+        "module": "test_beta3_versioning",
+        "command": "/usr/bin/python3 -B -m unittest test_beta3_versioning -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 4,
+        "seconds": 0.28
+      },
+      {
+        "module": "test_beta4_versioning",
+        "command": "/usr/bin/python3 -B -m unittest test_beta4_versioning -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 11,
+        "seconds": 7.54
+      },
+      {
+        "module": "test_builtin_polkit_agent",
+        "command": "/usr/bin/python3 -B -m unittest test_builtin_polkit_agent -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 6,
+        "seconds": 0.17
+      },
+      {
+        "module": "test_clock_sound",
+        "command": "/usr/bin/python3 -B -m unittest test_clock_sound -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 4,
+        "seconds": 1.38
+      },
+      {
+        "module": "test_compositor_studio_safety",
+        "command": "/usr/bin/python3 -B -m unittest test_compositor_studio_safety -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 29,
+        "seconds": 0.34
+      },
+      {
+        "module": "test_compositor_studio_ui",
+        "command": "/usr/bin/python3 -B -m unittest test_compositor_studio_ui -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 5,
+        "seconds": 0.08,
+        "failed_tests": [
+          "FAIL: test_settings_has_navigation_and_correct_loader (test_compositor_studio_ui.UiContract.test_settings_has_navigation_and_correct_loader)"
+        ],
+        "failure_messages": [
+          "AssertionError: '{key:\"compositor\", label:\"Compositor\"'"
+        ]
+      },
+      {
+        "module": "test_glassmorphism",
+        "command": "/usr/bin/python3 -B -m unittest test_glassmorphism -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 28,
+        "seconds": 0.17
+      },
+      {
+        "module": "test_gui_auth_release_picker",
+        "command": "/usr/bin/python3 -B -m unittest test_gui_auth_release_picker -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 7,
+        "seconds": 0.18
+      },
+      {
+        "module": "test_hotfix10",
+        "command": "/usr/bin/python3 -B -m unittest test_hotfix10 -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 5,
+        "seconds": 0.09,
+        "failed_tests": [
+          "FAIL: test_popup_window_sizes_not_deprecated (test_hotfix10.IndicatorPopupFix.test_popup_window_sizes_not_deprecated)",
+          "FAIL: test_sidebar_and_appearance_preserved (test_hotfix10.IndicatorPopupFix.test_sidebar_and_appearance_preserved)",
+          "FAIL: test_window_coordinate_mapping_is_valid_for_qswindow (test_hotfix10.IndicatorPopupFix.test_window_coordinate_mapping_is_valid_for_qswindow)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'kind === \"menu\" ? 358 : 368'",
+          "AssertionError: 'Store.toggleQuick(barWindow.screen)'",
+          "AssertionError: 'barWindow.mapFromItem(indicators, localX, 0)'"
+        ]
+      },
+      {
+        "module": "test_hotfix9",
+        "command": "/usr/bin/python3 -B -m unittest test_hotfix9 -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 6,
+        "seconds": 0.09,
+        "failed_tests": [
+          "FAIL: test_mini_controls_are_shared (test_hotfix9.Hotfix9.test_mini_controls_are_shared)",
+          "FAIL: test_settings_source_selector (test_hotfix9.Hotfix9.test_settings_source_selector)",
+          "FAIL: test_watched_palette_and_fallback (test_hotfix9.Hotfix9.test_watched_palette_and_fallback)",
+          "FAIL: test_weekday_dates_all_modes (test_hotfix9.Hotfix9.test_weekday_dates_all_modes)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'PopupWindow {'",
+          "AssertionError: 'Follow Aether'",
+          "AssertionError: 'useAether ? aetherPalette.background : \"#282828\"'",
+          "AssertionError: '\"ddd, dd MMM\" : \"dddd, dd MMM\"'"
+        ]
+      },
+      {
+        "module": "test_hypr_settings",
+        "command": "/usr/bin/python3 -B -m unittest test_hypr_settings -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 39,
+        "seconds": 0.3
+      },
+      {
+        "module": "test_hypr_settings_integration",
+        "command": "/usr/bin/python3 -B -m unittest test_hypr_settings_integration -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 4,
+        "seconds": 0.28
+      },
+      {
+        "module": "test_launcher_studio",
+        "command": "/usr/bin/python3 -B -m unittest test_launcher_studio -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 7,
+        "seconds": 0.1
+      },
+      {
+        "module": "test_menu_bar_keyboard",
+        "command": "/usr/bin/python3 -B -m unittest test_menu_bar_keyboard -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 5,
+        "seconds": 0.13
+      },
+      {
+        "module": "test_native_lock_design_alignment",
+        "command": "/usr/bin/python3 -B -m unittest test_native_lock_design_alignment -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 3,
+        "seconds": 0.08,
+        "failed_tests": [
+          "FAIL: test_same_card_tokens_as_launcher (test_native_lock_design_alignment.NativeVisualContract.test_same_card_tokens_as_launcher)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'radius: Theme.glassRadius(\"modal\", Theme.sectionRadius)'"
+        ]
+      },
+      {
+        "module": "test_package_polkit_handoff",
+        "command": "/usr/bin/python3 -B -m unittest test_package_polkit_handoff -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 6,
+        "seconds": 0.2
+      },
+      {
+        "module": "test_package_two_stage_native_auth",
+        "command": "/usr/bin/python3 -B -m unittest test_package_two_stage_native_auth -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 8,
+        "seconds": 0.17
+      },
+      {
+        "module": "test_phase1_doctor_guard",
+        "command": "/usr/bin/python3 -B -m unittest test_phase1_doctor_guard -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 7,
+        "seconds": 0.16
+      },
+      {
+        "module": "test_phase4_workspaces_swap",
+        "command": "/usr/bin/python3 -B -m unittest test_phase4_workspaces_swap -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 2,
+        "seconds": 0.13
+      },
+      {
+        "module": "test_portable_user_settings",
+        "command": "/usr/bin/python3 -B -m unittest test_portable_user_settings -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 6,
+        "seconds": 0.48
+      },
+      {
+        "module": "test_power_actions",
+        "command": "/usr/bin/python3 -B -m unittest test_power_actions -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 13,
+        "seconds": 0.16
+      },
+      {
+        "module": "test_quick_control",
+        "command": "/usr/bin/python3 -B -m unittest test_quick_control -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 5,
+        "seconds": 0.09
+      },
+      {
+        "module": "test_quick_modes",
+        "command": "/usr/bin/python3 -B -m unittest test_quick_modes -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 7,
+        "seconds": 0.13
+      },
+      {
+        "module": "test_rc2_alignment_package",
+        "command": "/usr/bin/python3 -B -m unittest test_rc2_alignment_package -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 4,
+        "seconds": 0.17,
+        "failed_tests": [
+          "ERROR: test_icons (test_rc2_alignment_package.TestPatch.test_icons)",
+          "FAIL: test_alignment (test_rc2_alignment_package.TestPatch.test_alignment)",
+          "FAIL: test_packages_are_never_automatic (test_rc2_alignment_package.TestPatch.test_packages_are_never_automatic)"
+        ],
+        "failure_messages": [
+          "ModuleNotFoundError: No module named 'fontTools'",
+          "AssertionError: 'SettingsStore.placementFor(k) === zone'",
+          "AssertionError: 'confirmationText !== pendingPackage'"
+        ]
+      },
+      {
+        "module": "test_rc5_setup_dependencies",
+        "command": "/usr/bin/python3 -B -m unittest test_rc5_setup_dependencies -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 8,
+        "seconds": 0.15
+      },
+      {
+        "module": "test_rusticq_lockscreen",
+        "command": "/usr/bin/python3 -B -m unittest test_rusticq_lockscreen -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 10,
+        "seconds": 0.15
+      },
+      {
+        "module": "test_rusticq_native_lockscreen",
+        "command": "/usr/bin/python3 -B -m unittest test_rusticq_native_lockscreen -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 10,
+        "seconds": 0.2
+      },
+      {
+        "module": "test_rustiq_alpha2",
+        "command": "/usr/bin/python3 -B -m unittest test_rustiq_alpha2 -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 3,
+        "seconds": 0.1,
+        "failed_tests": [
+          "FAIL: test_quick_control_symbol_is_in_bundled_google_font (test_rustiq_alpha2.Alpha2MiniWidgetTests.test_quick_control_symbol_is_in_bundled_google_font)",
+          "FAIL: test_standalone_content_always_open_without_chevron (test_rustiq_alpha2.Alpha2MiniWidgetTests.test_standalone_content_always_open_without_chevron)"
+        ],
+        "failure_messages": [
+          "AssertionError: '\\\\ue69b'",
+          "AssertionError: 'BarWifi { standalone: true }'"
+        ]
+      },
+      {
+        "module": "test_shell_updates",
+        "command": "/usr/bin/python3 -B -m unittest test_shell_updates -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 10,
+        "seconds": 0.26
+      },
+      {
+        "module": "test_shell_updates_dual_target",
+        "command": "/usr/bin/python3 -B -m unittest test_shell_updates_dual_target -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 6,
+        "seconds": 0.21
+      },
+      {
+        "module": "test_shell_updates_ui",
+        "command": "/usr/bin/python3 -B -m unittest test_shell_updates_ui -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 1,
+        "seconds": 0.08
+      },
+      {
+        "module": "test_shortcut_backup_confirmation",
+        "command": "/usr/bin/python3 -B -m unittest test_shortcut_backup_confirmation -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 2,
+        "seconds": 0.08
+      },
+      {
+        "module": "test_shortcut_full_backup",
+        "command": "/usr/bin/python3 -B -m unittest test_shortcut_full_backup -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 9,
+        "seconds": 3.22
+      },
+      {
+        "module": "test_shortcut_lua_compat",
+        "command": "/usr/bin/python3 -B -m unittest test_shortcut_lua_compat -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 5,
+        "seconds": 0.25
+      },
+      {
+        "module": "test_speedtest",
+        "command": "/usr/bin/python3 -B -m unittest test_speedtest -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 9,
+        "seconds": 0.73
+      },
+      {
+        "module": "test_stable_versioning",
+        "command": "/usr/bin/python3 -B -m unittest test_stable_versioning -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 8,
+        "seconds": 6.98
+      },
+      {
+        "module": "test_swaybg_low_memory",
+        "command": "/usr/bin/python3 -B -m unittest test_swaybg_low_memory -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 8,
+        "seconds": 0.22,
+        "failed_tests": [
+          "FAIL: test_gui_selectors_and_optional_dependency_are_connected (test_swaybg_low_memory.SwaybgCompatibility.test_gui_selectors_and_optional_dependency_are_connected)"
+        ],
+        "failure_messages": [
+          "AssertionError: '!SettingsStore.lowMemoryShellMode || Store.aiVisible'"
+        ]
+      },
+      {
+        "module": "test_swaybg_startup_restore",
+        "command": "/usr/bin/python3 -B -m unittest test_swaybg_startup_restore -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 12,
+        "seconds": 0.25,
+        "failed_tests": [
+          "FAIL: test_successful_apply_remembers_while_other_backend_disables (test_swaybg_startup_restore.RestoreTests.test_successful_apply_remembers_while_other_backend_disables)"
+        ],
+        "failure_messages": [
+          "AssertionError: 1 != 0"
+        ]
+      },
+      {
+        "module": "test_system_osd_hardware",
+        "command": "/usr/bin/python3 -B -m unittest test_system_osd_hardware -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 6,
+        "seconds": 0.23
+      },
+      {
+        "module": "test_system_osd_status_phases",
+        "command": "/usr/bin/python3 -B -m unittest test_system_osd_status_phases -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 9,
+        "seconds": 0.17
+      },
+      {
+        "module": "test_widget_compat_bar_visibility",
+        "command": "/usr/bin/python3 -B -m unittest test_widget_compat_bar_visibility -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 4,
+        "seconds": 0.2,
+        "failed_tests": [
+          "FAIL: test_bar_buttons_recovery_works_when_hidden (test_widget_compat_bar_visibility.WidgetCompat.test_bar_buttons_recovery_works_when_hidden)",
+          "FAIL: test_runtime_missed_functions_and_property_signal_exist (test_widget_compat_bar_visibility.WidgetCompat.test_runtime_missed_functions_and_property_signal_exist)",
+          "FAIL: test_widget_js_layout_workspace_storage (test_widget_compat_bar_visibility.WidgetCompat.test_widget_js_layout_workspace_storage)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'visible: SettingsStore.barVisible'",
+          "AssertionError: 'widgetWorkspaceRules: widgetWorkspaceRules'",
+          "AssertionError: Missing QML function setWidgetWorkspaces"
+        ]
+      },
+      {
+        "module": "test_wifi_advanced_shortcuts",
+        "command": "/usr/bin/python3 -B -m unittest test_wifi_advanced_shortcuts -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 5,
+        "seconds": 0.51
+      },
+      {
+        "module": "test_wifi_hidden",
+        "command": "/usr/bin/python3 -B -m unittest test_wifi_hidden -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 7,
+        "seconds": 0.16
+      },
+      {
+        "module": "test_wifi_qr_fullscreen_layout",
+        "command": "/usr/bin/python3 -B -m unittest test_wifi_qr_fullscreen_layout -v",
+        "cwd": "tools",
+        "exit_code": 0,
+        "tests": 4,
+        "seconds": 0.16
+      },
+      {
+        "module": "test_wifi_qr_notifications_bar_hotfix",
+        "command": "/usr/bin/python3 -B -m unittest test_wifi_qr_notifications_bar_hotfix -v",
+        "cwd": "tools",
+        "exit_code": 1,
+        "tests": 4,
+        "seconds": 0.19,
+        "failed_tests": [
+          "FAIL: test_wifi_scanned_networks_expand_and_advanced_has_its_own_page (test_wifi_qr_notifications_bar_hotfix.CombinedHotfixTests.test_wifi_scanned_networks_expand_and_advanced_has_its_own_page)"
+        ],
+        "failure_messages": [
+          "AssertionError: 'count * 70 + 8'"
+        ]
+      }
+    ],
+    "note": "The broad sweep is not green. Most failures are historical source-string assertions or incomplete extracted JavaScript fixtures. It also reports missing optional fontTools and an unresolved mocked external-wallpaper apply test. These failing modules were not modified for the release promotion."
+  },
+  "archive": {
+    "command": "python3 -B tools/build-release.py --out /tmp/rusticq-v1.0.0-dist",
+    "initialFullBuild": "passed",
+    "label": "rusticq-v1.0.0",
+    "incrementalBase": null,
+    "patchNote": "Without --previous the patch contains the complete source, not an incremental upgrade."
+  },
+  "limitations": [
+    "No full live Hyprland visual regression or physical monitor hotplug test was performed.",
+    "No new runtime verification on Quickshell 0.3.1 was performed; the installed runtime is 0.3.2.",
+    "Optional device/service behavior is covered only by the tests described here.",
+    "The full repository test sweep and two old UI fixtures remain failing; do not interpret the stable channel label as every test passing.",
+    "The source was not published to GitHub and no running or installed shell was replaced."
+  ]
+}

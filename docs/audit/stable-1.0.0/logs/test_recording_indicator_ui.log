@@ -1,0 +1,21 @@
+  INFO: Launching config: "/tmp/rusticq-recording-ui-4579u7vx/shell.qml"
+  INFO: Shell ID: "0d82fcc7ee8046185a17648f292cf5b4" Path ID "0d82fcc7ee8046185a17648f292cf5b4"
+  INFO: Saving logs to "/tmp/rusticq-recording-ui-4579u7vx/quickshell/by-id/uj7th5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-recording-ui-4579u7vx/quickshell/by-id/uj7th5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-stable-ui-home-c4io0g4_/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: RECORDING TEST test_blinking_and_steady_light failed=false
+ DEBUG qml: RECORDING TEST test_corners_offsets_and_unloaded_display failed=false
+ DEBUG qml: RECORDING TEST test_idle_active_stop_and_native_state_refresh failed=false
+ DEBUG qml: RECORDING TEST test_invalid_status_and_failed_stop failed=false
+ DEBUG qml: RECORDING TEST test_slider_and_validation failed=false
+ DEBUG qml: RECORDING TEST test_toggle_independent_of_bar_and_click_through_configuration failed=false
+ DEBUG qml: RECORDING TEST test_z_save_and_preview failed=false
+ DEBUG qml: RECORDING RESULTS 8 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-recording-ui-4579u7vx/shell.qml"
+  INFO: Shell ID: "0d82fcc7ee8046185a17648f292cf5b4" Path ID "0d82fcc7ee8046185a17648f292cf5b4"
+  INFO: Saving logs to "/tmp/rusticq-recording-ui-4579u7vx/quickshell/by-id/okbth5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-recording-ui-4579u7vx/quickshell/by-id/okbth5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: RECORDING RELOAD PASS
+PASS: recording lifecycle, native status refresh, blinking, corners, insets, visibility, display recreation and save/reload

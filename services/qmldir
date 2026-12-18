@@ -18,3 +18,4 @@ singleton SystemMetrics 1.0 SystemMetrics.qml
 singleton AiChats 1.0 AiChats.qml
 singleton ScreenRecorder 1.0 ScreenRecorder.qml
 singleton HyprlandConfigService 1.0 HyprlandConfigService.qml
+singleton AudioJackService 1.0 AudioJackService.qml

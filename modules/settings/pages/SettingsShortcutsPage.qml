@@ -15,6 +15,11 @@ ColumnLayout {
     spacing: 13
     property var entries: []
     property var managed: ({})
+    property var defaultProfile: ({name: "RusticQ Default", count: 0, matching: 0, customized: 0, available: 0, conflicts: [], entries: []})
+    property bool showDefaultKeys: false
+    property string defaultFilter: ""
+    readonly property var visibleDefaults: defaultProfile.entries.filter(entry =>
+        (entry.name + " " + entry.key + " " + entry.category).toLowerCase().includes(defaultFilter.toLowerCase()))
     property var availableActions: []
     property string actionFilter: ""
     property string selectedBarKey: "rusticq"
@@ -59,13 +64,17 @@ ColumnLayout {
     function refresh() { if (!listProc.running) listProc.exec(["python3", helper, "bindings"]); if (!statusProc.running) statusProc.exec(["python3", helper, "status"]); }
     function change(verb, selectedAction) {
         if (busy || commandProc.running) return;
-        if (["shortcut", "shortcut-revert", "remap", "remap-revert"].indexOf(verb) >= 0) {
+        if (["shortcut", "shortcut-revert", "remap", "remap-revert", "defaults-add", "defaults-reset"].indexOf(verb) >= 0) {
             pendingVerb = verb;
             pendingSelectedAction = selectedAction || "";
-            const description = verb === "shortcut" ? "Apply shortcut override" :
+            const description = verb === "defaults-add" ? "Add missing RusticQ defaults" :
+                verb === "defaults-reset" ? "Reset managed shortcuts to RusticQ Default" :
+                verb === "shortcut" ? "Apply shortcut override" :
                 verb === "shortcut-revert" ? "Restore selected shortcut" :
                 verb === "remap" ? "Change existing Omarchy binding" : "Restore existing Omarchy binding";
-            const target = verb === "shortcut" ? combo + " → " + action :
+            const target = verb === "defaults-add" ? "Keep custom shortcuts and skip occupied keys" :
+                verb === "defaults-reset" ? "Replace ALL RusticQ shortcuts and remaps with the built-in profile" :
+                verb === "shortcut" ? combo + " → " + action :
                 verb === "shortcut-revert" ? (selectedAction || action) :
                 verb === "remap" ? (selectedSource ? selectedSource.key + " → " + editKey : editKey) :
                 (selectedAction || selectedRemapId);
@@ -79,7 +88,10 @@ ColumnLayout {
         executeCommand(verb, selectedAction);
     }
     function buildCommand(verb, selectedAction) {
-        const cmd = ["python3", helper, verb];
+        const defaults = verb === "defaults-add" || verb === "defaults-reset";
+        const cmd = ["python3", helper, defaults ? "apply-shortcut-defaults" : verb];
+        if (defaults) cmd.push("--confirm", verb === "defaults-reset" ? "RESET RUSTICQ DEFAULTS" : "APPLY RUSTICQ DEFAULTS");
+        if (verb === "defaults-reset") cmd.push("--reset");
         if (verb === "shortcut") cmd.push("--key", combo, "--action", action);
         if (verb === "shortcut-revert") cmd.push("--action", selectedAction || action);
         if (verb === "remap") {
@@ -136,7 +148,7 @@ ColumnLayout {
     Process {
         id: statusProc
         stdout: StdioCollector { onStreamFinished: {
-            try { const data = JSON.parse(text); if (data.ok) { root.managed = data.shortcuts || {}; root.remaps = data.remaps || {}; root.shortcutArchives = data.shortcut_archives || root.shortcutArchives; } }
+            try { const data = JSON.parse(text); if (data.ok) { root.managed = data.shortcuts || {}; root.defaultProfile = data.shortcut_defaults || root.defaultProfile; root.remaps = data.remaps || {}; root.shortcutArchives = data.shortcut_archives || root.shortcutArchives; } }
             catch (e) { root.feedback = String(e); }
         } }
     }
@@ -162,6 +174,104 @@ ColumnLayout {
             if (code !== 0 && !root.feedback.length) { root.successful = false; root.feedback = "Backup or shortcut command exited with code " + code; }
             root.busy = false; Qt.callLater(root.refresh);
         }
+    }
+    SettingsSection {
+        appearance: root.appearance
+        heading: "RusticQ Default"
+        description: "RusticQ shortcuts for Hyprland Lua or conf, inspired by Omarchy. Super + Space opens Launcher; Super + Enter opens your default terminal."
+        symbol: "\ue312"
+        GlassLabel {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: root.defaultProfile.count + " defaults · " + root.defaultProfile.matching + " active · " + root.defaultProfile.customized +
+                " customized · " + root.defaultProfile.available + " available · " + root.defaultProfile.conflicts.length + " occupied keys"
+            color: root.controlTheme.contentMuted
+            font.family: Fonts.poppins.name
+            font.pixelSize: Fonts.scale(12)
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Theme.inlineGap
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 18 + Theme.controlPadding * 2
+                radius: root.controlTheme.glassRadius("card", 9)
+                color: root.controlTheme.accent
+                GlassLabel { anchors.centerIn: parent; text: "Add missing defaults"; color: root.controlTheme.background; font.family: Fonts.poppinsSB.name; font.pixelSize: Fonts.scale(12) }
+                MouseArea {
+                    objectName: "shortcut-defaults-add"
+                    anchors.fill: parent
+                    enabled: !root.busy && root.defaultProfile.available > 0
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.change("defaults-add")
+                }
+            }
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 18 + Theme.controlPadding * 2
+                radius: root.controlTheme.glassRadius("card", 9)
+                color: root.controlTheme.glassColor("card", root.controlTheme.background)
+                GlassLabel { anchors.centerIn: parent; text: "Reset to RusticQ defaults"; color: root.controlTheme.foreground; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12) }
+                MouseArea {
+                    objectName: "shortcut-defaults-reset"
+                    anchors.fill: parent
+                    enabled: !root.busy && root.defaultProfile.count > 0
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: root.change("defaults-reset")
+                }
+            }
+        }
+        GlassLabel {
+            Layout.fillWidth: true
+            wrapMode: Text.WordWrap
+            text: "Add missing defaults keeps your custom keys. Reset replaces all RusticQ shortcuts and remaps. Both save a verified backup before applying."
+            color: root.controlTheme.contentMuted
+            font.family: Fonts.poppins.name
+            font.pixelSize: Fonts.scale(12)
+        }
+        Rectangle {
+            Layout.fillWidth: true
+            implicitHeight: 18 + Theme.controlPadding * 2
+            radius: root.controlTheme.glassRadius("card", 9)
+            color: root.controlTheme.glassColor("card", root.controlTheme.background)
+            GlassLabel { anchors.centerIn: parent; text: root.showDefaultKeys ? "Hide default keys" : "Browse all default keys"; color: root.controlTheme.foreground; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12) }
+            MouseArea { objectName: "shortcut-defaults-browse"; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.showDefaultKeys = !root.showDefaultKeys }
+        }
+        Loader {
+            Layout.fillWidth: true
+            active: root.showDefaultKeys
+            visible: active
+            sourceComponent: ColumnLayout {
+                spacing: Theme.inlineGap
+                Rectangle {
+                    Layout.fillWidth: true
+                    implicitHeight: 18 + Theme.controlPadding * 2
+                    radius: root.controlTheme.glassRadius("card", 9)
+                    color: root.controlTheme.glassColor("card", root.controlTheme.background)
+                    TextInput {
+                        anchors.fill: parent
+                        anchors.margins: Theme.controlPadding
+                        color: root.controlTheme.foreground
+                        font.family: Fonts.poppins.name
+                        font.pixelSize: Fonts.scale(12)
+                        text: root.defaultFilter
+                        onTextEdited: root.defaultFilter = text
+                        GlassLabel { anchors.verticalCenter: parent.verticalCenter; visible: !parent.text.length; text: "Search default key or action…"; color: root.controlTheme.contentMuted; font.pixelSize: Fonts.scale(12) }
+                    }
+                }
+                Repeater {
+                    model: root.visibleDefaults
+                    delegate: RowLayout {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        spacing: Theme.inlineGap
+                        GlassLabel { Layout.preferredWidth: 215; text: modelData.key; elide: Text.ElideRight; color: root.controlTheme.accent; font.family: Fonts.poppinsSB.name; font.pixelSize: Fonts.scale(11) }
+                        GlassLabel { Layout.fillWidth: true; text: modelData.name + (modelData.state === "custom" ? " · custom: " + modelData.current_key : modelData.state === "conflict" ? " · key occupied" : ""); wrapMode: Text.WordWrap; color: root.controlTheme.foreground; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(11) }
+                    }
+                }
+            }
+        }
+        GlassLabel { Layout.fillWidth: true; visible: root.feedback.length > 0; text: root.feedback; wrapMode: Text.WordWrap; color: root.successful ? root.controlTheme.accent : root.controlTheme.foreground; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12) }
     }
     SettingsSection {
         appearance: root.appearance
@@ -243,10 +353,7 @@ ColumnLayout {
         description: "Assign any action from the top bar, menus, Settings, Quick Modes, workspaces or dock. Original Omarchy lines remain intact."
         symbol: "\ue312"
         GlassLabel { Layout.fillWidth: true; wrapMode: Text.WordWrap; text: "Choose a RusticQ action and a key, then apply. Existing shortcuts on that key are temporarily masked; original source lines remain untouched."; color: root.controlTheme.contentMuted; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12) }
-        Rectangle {
-            Layout.fillWidth: true; Layout.preferredHeight: 43; radius: root.controlTheme.glassRadius("card", 10); color: root.controlTheme.glassColor("card", root.controlTheme.background)
-            TextInput { anchors.fill: parent; anchors.margins: 11; verticalAlignment: TextInput.AlignVCenter; text: root.combo; color: root.controlTheme.foreground; selectByMouse: true; font.family: Fonts.poppinsSB.name; font.pixelSize: Fonts.scale(12); onTextEdited: root.combo = text }
-        }
+        ShortcutRecorder {objectName:"action-shortcut-recorder";design:root.controlTheme;enabled:!root.busy;value:root.combo;accessibleName:"Action shortcut";onEdited:value=>root.combo=value}
         GlassLabel { visible: root.recoveryCombo; Layout.fillWidth: true; wrapMode: Text.WordWrap
             text: "Recovery shortcut: the confirmation dialog will require explicit acknowledgment before backup + apply."
             color: root.controlTheme.warning; font.pixelSize: Fonts.scale(12) }
@@ -344,17 +451,7 @@ ColumnLayout {
                 "Click a row in Detected bindings to select the source line."
             color: root.controlTheme.contentMuted; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12)
         }
-        Rectangle {
-            Layout.fillWidth: true; Layout.preferredHeight: 43; radius: root.controlTheme.glassRadius("card", 10); color: root.controlTheme.glassColor("card", root.controlTheme.background)
-            TextInput {
-                anchors.fill: parent; anchors.margins: 11
-                text: root.editKey; selectByMouse: true
-                verticalAlignment: TextInput.AlignVCenter
-                color: root.controlTheme.foreground; font.family: Fonts.poppinsSB.name; font.pixelSize: Fonts.scale(12)
-                onTextEdited: root.editKey = text
-                GlassLabel { visible: parent.text.length === 0; anchors.verticalCenter: parent.verticalCenter; text: "New combination (e.g. SUPER + SHIFT + G)"; color: root.controlTheme.contentMuted; font.family: Fonts.poppins.name; font.pixelSize: Fonts.scale(12) }
-            }
-        }
+        ShortcutRecorder {objectName:"existing-shortcut-recorder";design:root.controlTheme;enabled:!root.busy;value:root.editKey;accessibleName:"Replacement shortcut";onEdited:value=>root.editKey=value}
         RowLayout {
             Layout.fillWidth: true; spacing: 8
             Rectangle {

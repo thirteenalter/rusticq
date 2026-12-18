@@ -130,8 +130,8 @@ Control, launcher, spacing, speed test and bar-surface regressions.
 
 Final targeted runs additionally verify:
 
-- 14 shared-suite QML cases plus save/reload in a fresh engine.
-- 19 Hyprland QML cases.
+- 16 shared-suite QML cases plus save/reload in a fresh engine.
+- 20 Hyprland QML cases.
 - 28 material/backend cases, including execution of generated Lua against local
   stub APIs.
 - No binding-loop, recursive-rearrange, undefined-property or assignment errors
@@ -146,6 +146,20 @@ content inside its hit area. A single passive hover handler on the scrolling
 viewport resolves the current row from pointer position and scroll offset;
 delegate hover no longer stays latched after scrolling. Hover exits clear
 immediately, while selection and keyboard focus remain independent.
+
+A subsequent real wheel-event regression exposed a coordinate-parent problem
+that the original programmatic-scroll test did not cover: `ScrollView` moved
+the inline handler into its scrolling content. At a 71px scroll offset the
+pointer was over Clock while the highlight resolved to Wi-Fi. The handler is
+now declared outside `ScrollView.contentData`, explicitly parented to the fixed
+viewport, with no visual target. Both application tests now verify the actual
+row under a stationary pointer through wheel scrolling in both directions,
+including the compact sidebar. The test also asserts the handler's real parent.
+
+The outline was audited without changing it: settings session rules already
+request `border_size=0`, and `SettingsGlassSurface` draws its own 1px top-edge
+highlight. Native Hyprland socket access is unavailable here, so overlapping
+compositor borders were not asserted or modified.
 
 Tests use isolated settings and an offscreen Qt/software backend on installed
 Quickshell 0.3.2 (Omarchy). Expected offscreen warnings concern unavailable

@@ -39,8 +39,8 @@ class ReleaseManifests(unittest.TestCase):
         path = self.root / 'config/releases' / (tag + '.json')
         path.write_text(json.dumps(data), encoding='utf-8')
 
-    def test_active_beta4_and_all_documented_versions(self):
-        catalog = RELEASE.release_catalog(ROOT)
+    def test_historical_beta4_and_all_documented_versions(self):
+        catalog = RELEASE.release_catalog(self.root)
         current = catalog['current']
         self.assertEqual(current['tag'], 'beta-4')
         self.assertEqual(current['name'], 'Beta 4')
@@ -48,13 +48,13 @@ class ReleaseManifests(unittest.TestCase):
         self.assertEqual(current['minimumQuickshell'], '0.3.1')
         self.assertEqual(current['manifest'], 'config/releases/beta-4.json')
         self.assertEqual(catalog['warnings'], [])
-        self.assertEqual(len(catalog['releases']), 16)
-        self.assertEqual(len({release['tag'] for release in catalog['releases']}), 16)
+        self.assertEqual(len(catalog['releases']), 17)
+        self.assertEqual(len({release['tag'] for release in catalog['releases']}), 17)
         self.assertNotIn('beta-2', [release['tag'] for release in catalog['releases']])
 
     def test_history_numeric_order_and_candidates_before_previous_alpha(self):
         tags = [release['tag'] for release in RELEASE.release_catalog(self.root)['releases']]
-        self.assertEqual(tags[:4], ['beta-4', 'beta-3', 'beta-1', 'alpha-4'])
+        self.assertEqual(tags[:5], ['v1.0.0', 'beta-4', 'beta-3', 'beta-1', 'alpha-4'])
         self.assertLess(tags.index('alpha-4-rc5'), tags.index('alpha-4-rc4'))
         self.assertLess(tags.index('rustiq-alpha-3'), tags.index('rustiq-alpha-3-rc-4'))
         self.assertEqual(tags[-1], 'rustiq-alpha-1')

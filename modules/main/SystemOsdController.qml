@@ -12,6 +12,8 @@ Item {
     readonly property var sink: Pipewire.defaultAudioSink
     readonly property var source: Pipewire.defaultAudioSource
     property bool ready: false
+    property string lastPresentation: ""
+    property double lastPresentationTime: 0
     function activeScreen() {
         const hypr = Hyprland.focusedMonitor;
         const name = hypr ? hypr.name : "";
@@ -21,6 +23,10 @@ Item {
     }
     function present(kind, level, text, hasLevel, muted, stage, stages) {
         if (!root.ready) return;
+        const signature=JSON.stringify([kind,Math.round(level),text,hasLevel,muted,stage,stages]);
+        const now=Date.now();
+        if(signature===lastPresentation && now-lastPresentationTime<750)return;
+        lastPresentation=signature;lastPresentationTime=now;
         Store.showOsd(kind, level, text, hasLevel, muted, root.activeScreen(), stage, stages);
     }
     Timer { interval: 1500; repeat: false; running: true; onTriggered: root.ready = true }
@@ -62,6 +68,8 @@ Item {
                 else if (info.kind === "keyboard")
                     root.present("keyboard", 0, info.stage === 0 ? "Keyboard light off" : "Keyboard backlight", false, false,
                                  info.stage, info.stages);
+                else if (info.kind === "touchpad")
+                    root.present("touchpad", 0, info.enabled ? "Touchpad enabled" : "Touchpad disabled", false, !info.enabled);
             } catch(e) { /* Ignore non-JSON diagnostic output, never crash OSD. */ }
         } }
         stderr: SplitParser { onRead: message => console.warn("OSD hardware: " + message) }

@@ -1,0 +1,90 @@
+{
+  "environment": "Quickshell 0.3.2, Qt offscreen/software, isolated HOME and temporary status files",
+  "baseline": "Quickshell 0.3.1 / Qt 6",
+  "native_firmware_or_compositor_inhibitor_verified": false,
+  "checks": [
+    {
+      "tool": "test_shortcut_recorder.py",
+      "result": "passed",
+      "coverage": "7 QML cases plus native XKB symbol validation",
+      "log": "test_shortcut_recorder.log"
+    },
+    {
+      "tool": "test_system_osd_ui.py",
+      "result": "passed",
+      "coverage": "5 QML cases plus real marker-file to controller/OSD-state integration",
+      "log": "test_system_osd_ui.log"
+    },
+    {
+      "tool": "test_shortcut_full_backup.py",
+      "result": "passed",
+      "coverage": "9 backend cases, including bare media-key backup/apply/restore",
+      "log": "test_shortcut_full_backup.log"
+    },
+    {
+      "tool": "test_settings_suite_ui.py",
+      "result": "passed",
+      "coverage": "16 QML cases plus preferences reload",
+      "log": "test_settings_suite_ui.log"
+    },
+    {
+      "tool": "test_hypr_settings_ui.py",
+      "result": "passed",
+      "coverage": "20 QML cases",
+      "log": "test_hypr_settings_ui.log"
+    },
+    {
+      "tool": "test_rc4_desktop_integration.py",
+      "result": "passed",
+      "coverage": "desktop integration cycle",
+      "log": "test_rc4_desktop_integration.log"
+    },
+    {
+      "tool": "test_compositor_studio_safety.py",
+      "result": "passed",
+      "coverage": "29 cases",
+      "log": "test_compositor_studio_safety.log"
+    },
+    {
+      "tool": "test_portable_user_settings.py",
+      "result": "passed",
+      "coverage": "6 cases",
+      "log": "test_portable_user_settings.log"
+    },
+    {
+      "tool": "verify-static.py",
+      "result": "passed",
+      "coverage": "235 QML files, 0 issues"
+    },
+    {
+      "tool": "check-bar-modes.py",
+      "result": "passed",
+      "coverage": "5 modes"
+    },
+    {
+      "tool": "test_settings_refactor.py",
+      "result": "passed",
+      "coverage": "settings structure"
+    },
+    {
+      "tool": "test_system_osd_hardware.py",
+      "result": "passed",
+      "coverage": "6 cases"
+    },
+    {
+      "tool": "test_system_osd_status_phases.py",
+      "result": "passed",
+      "coverage": "9 cases"
+    },
+    {
+      "tool": "test_shortcut_backup_confirmation.py",
+      "result": "passed",
+      "coverage": "2 cases"
+    },
+    {
+      "tool": "test_shortcut_lua_compat.py",
+      "result": "passed",
+      "coverage": "5 cases"
+    }
+  ]
+}

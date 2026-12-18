@@ -16,7 +16,10 @@ mod=importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 
-def text(file): return (ROOT/file).read_text()
+def text(file):
+    result=(ROOT/file).read_text()
+    if file=='modules/main/SystemOsd.qml':result+='\n'+(ROOT/'components/SystemOsdContent.qml').read_text()
+    return result
 
 
 class HardwareOSDTests(unittest.TestCase):

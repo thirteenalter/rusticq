@@ -18,6 +18,7 @@ BACKLIGHT = Path('/sys/class/backlight')
 LEDS = Path('/sys/class/leds')
 RUNTIME = Path(os.environ.get('XDG_RUNTIME_DIR', '/run/user/%d' % os.getuid())) / 'rusticq'
 TOUCHPAD_STATUS = RUNTIME / 'touchpad-status.json'
+OMARCHY_TOUCHPAD_MARKER = Path.home() / '.local/state/omarchy/toggles/hypr/touchpad-disabled-name'
 ACTIONS = frozenset(('watch', 'brightness-up', 'brightness-down', 'keyboard-up', 'keyboard-down', 'touchpad-toggle', 'touchpad-on', 'touchpad-off'))
 
 
@@ -78,7 +79,8 @@ def snapshot():
 
 def watch(interval=0.60):
     previous = snapshot()
-    if not previous:
+    touchpad_before = touchpad_snapshot()
+    if not previous and not os.environ.get('HYPRLAND_INSTANCE_SIGNATURE') and not any(touchpad_before):
         return 0  # Nothing to watch, so no background process consumes RAM.
     while True:
         time.sleep(interval)
@@ -92,6 +94,32 @@ def watch(interval=0.60):
                     info['percent'] = state[3]
                 emit(**info)
         previous = current
+        touchpad_now = touchpad_snapshot()
+        event = touchpad_transition(touchpad_before, touchpad_now)
+        if event:
+            emit(**event)
+        touchpad_before = touchpad_now
+
+
+def touchpad_snapshot():
+    """Read status data only. No repeated hyprctl calls or device changes."""
+    disabled = ''
+    try:
+        if not OMARCHY_TOUCHPAD_MARKER.is_symlink():
+            disabled = OMARCHY_TOUCHPAD_MARKER.read_text(encoding='utf-8').strip()[:256]
+    except (OSError, UnicodeError):
+        pass
+    saved = previous_touchpad_status()
+    own = (saved.get('device'), saved.get('enabled')) if isinstance(saved.get('enabled'), bool) else None
+    return disabled, own
+
+
+def touchpad_transition(before, after):
+    if before[0] != after[0]:
+        return dict(kind='touchpad', enabled=not bool(after[0]), device=after[0] or before[0])
+    if before[1] != after[1] and after[1]:
+        return dict(kind='touchpad', device=after[1][0], enabled=after[1][1])
+    return None
 
 
 def change_backlight(kind, direction):
@@ -151,7 +179,7 @@ def omarchy_touchpad_disabled(device):
 
     This is only a read; RusticQ does not delete or overwrite Omarchy's state.
     """
-    marker = Path.home() / '.local/state/omarchy/toggles/hypr/touchpad-disabled-name'
+    marker = OMARCHY_TOUCHPAD_MARKER
     if not marker.is_file() or marker.is_symlink():
         return False
     try:

@@ -3,7 +3,7 @@
 ## Supported setup
 
 - Arch Linux (including compatible Omarchy Quattro), Hyprland, and a Wayland login.
-- Quickshell **0.3.1** is the Beta 1 development target. The Arch `quickshell` package may be newer; validate shell behavior before installing permanently.
+- Quickshell **0.3.1** is the minimum compatibility target for RusticQ **1.0.0**. The Arch `quickshell` package may be newer; validate shell behavior before installing permanently.
 - A network connection and sudo approval if dependencies need installing from pacman repos.
 - `bash` and standard utilities; `python3` is bootstrapped when necessary on Arch.
 
@@ -28,9 +28,12 @@ bash scripts/install.sh
 The installer:
 
 1. Verifies the source contains `shell.qml` and the dependency manifest.
-2. Checks for missing **core** Arch packages: `quickshell`, `hyprland`, `python`, `ttf-material-symbols-variable`.
+2. Checks for missing **core** Arch packages: `quickshell` (minimum 0.3.1), `hyprland`, `python`, `ttf-material-symbols-variable`, `xdg-utils`, `xdg-terminal-exec`.
+   On Omarchy it also requires the existing Omarchy application/capture toolchain:
+   Folio, Omasnap, gpu-screen-recorder/FFmpeg and the network/audio/hardware tools
+   listed in [Dependencies](DEPENDENCIES.md#omarchy-core-desktop-tools).
 3. Installs only missing packages, invoking interactive pacman/sudo. On a detected Omarchy system, it runs `omarchy update` first. It never uses `--noconfirm` or an AUR helper.
-4. Copies the project to `~/.local/share/rusticq/source` and generates `~/.local/bin/rusticq`.
+4. Verifies required packages and the Quickshell binary version, then copies the project to `~/.local/share/rusticq/source` and generates `~/.local/bin/rusticq`.
 5. Backs up a previous RusticQ *source install* to `~/.local/state/rusticq/setup-backups/` rather than wiping it.
 
 The setup does not edit `~/.config/hypr`, automatically enable services, or install RusticQ permanently. If `~/.local/bin` is not on PATH, run it by absolute path.
@@ -40,6 +43,16 @@ To install only the source without package management:
 ```bash
 bash scripts/install.sh --skip-deps
 ```
+
+To install and verify required dependencies without copying RusticQ or writing a launcher:
+
+```bash
+bash scripts/install.sh --deps-only
+```
+
+Both normal setup and `--deps-only` read `config/dependencies.json`, also used by
+Settings → Integration. An incompatible Quickshell on PATH stops setup before
+the source copy. `--skip-deps` explicitly skips package and runtime verification.
 
 To test the install plan on a non-Arch machine without side effects, use `--dry-run`.
 
@@ -53,6 +66,13 @@ NetworkManager, BlueZ and PipeWire must have their services configured appropria
 
 Once RusticQ is running, open **Settings → Integration → Make RusticQ permanent**. On a verified Omarchy Quattro layout, the existing helper takes a backup before it changes your user Hyprland startup. It requires typing `ENABLE RUSTICQ`; restoring requires `RESTORE OMARCHY`.
 
+New permanent integrations also install the bundled **RusticQ Default** shortcut
+profile: Super+Space for Launcher, Super+Enter for the selected terminal, and
+the remaining desktop shortcuts. Static personal bindings on occupied keys are
+kept. Existing managed RusticQ shortcuts/remaps survive reinstall. Open
+Settings → Shortcuts to add missing defaults or reset to the shipped profile.
+See [all defaults and recovery behavior](DEFAULT-SHORTCUTS.md).
+
 This feature is **not** included in `scripts/install.sh` and does not uninstall Omarchy packages. If configuration signatures differ, it refuses activation. Test in a second user account or keep a TTY login available.
 
 TTY recovery command after a permanent install (if the managed helper is still installed):
@@ -64,7 +84,7 @@ python3 ~/.local/share/rusticq/shell/scripts/rustiq-desktop-integration.py rever
 ## Full build vs patch
 
 - **Full ZIP** contains the entire `quickshell/` source directory.
-- **Patch ZIP** contains only new/changed paths under `quickshell/` and applies over the *matching Beta 1* source; it is not independently runnable.
+- **Patch ZIP** contains new/changed paths under `quickshell/` relative to the builder's explicit `--previous` full archive; apply it only over that matching source. Without `--previous`, the builder's patch contains the full source too.
 - No scripts run automatically when a ZIP is extracted.
 
 To overlay a patch on the development folder:
@@ -78,7 +98,7 @@ To update an already-installed `~/.local/share/rusticq/source` after changing th
 
 ## Install via curl (GitHub main)
 
-After publishing the Beta 1 `scripts/install.sh` to `thirteenalter/rusticq` on `main`:
+After publishing `scripts/install.sh` to `thirteenalter/rusticq` on `main`:
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/thirteenalter/rusticq/refs/heads/main/scripts/install.sh | bash
@@ -94,7 +114,7 @@ less install-rusticq.sh
 bash install-rusticq.sh
 ```
 
-This is a mutable branch and is **not pinned or checksum-authenticated** unless you independently provide `RUSTICQ_ARCHIVE_SHA256`. For reproducible signed-off releases, use `scripts/bootstrap.sh --url HTTPS_FULL_ZIP --sha256 RELEASE_SHA256`; it always verifies a published digest. Until this Beta 1 change is merged to GitHub main, the curl URL serves the older script.
+This is a mutable branch and is **not pinned or checksum-authenticated** unless you independently provide `RUSTICQ_ARCHIVE_SHA256`. For reproducible releases, use `scripts/bootstrap.sh --url HTTPS_FULL_ZIP --sha256 RELEASE_SHA256`; it always verifies a published digest. Local source changes reach the curl installer only after they are published to GitHub main.
 
 ## Roll back a user-local source update
 

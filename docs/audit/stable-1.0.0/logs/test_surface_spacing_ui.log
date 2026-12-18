@@ -1,0 +1,21 @@
+  INFO: Launching config: "/tmp/rusticq-spacing-ui-vedcat2s/shell.qml"
+  INFO: Shell ID: "b50b27ef27c21010966230cf4d5ee706" Path ID "b50b27ef27c21010966230cf4d5ee706"
+  INFO: Saving logs to "/tmp/rusticq-spacing-ui-vedcat2s/quickshell/by-id/z9dsh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-spacing-ui-vedcat2s/quickshell/by-id/z9dsh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-spacing-ui-vedcat2s/home/.config/aether/theme/colors.toml failed: File does not exist.
+ ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 1
+  WARN quickshell.network.networkmanager: Could not connect to DBus. NetworkManager backend will not work.
+ ERROR quickshell.network: Network will not work. Could not find an available backend.
+  WARN quickshell.service.powerprofiles: Could not connect to DBus. PowerProfiles services will not work.
+  WARN quickshell.service.upower: Could not connect to DBus. UPower service will not work.
+  WARN quickshell.bluetooth: Could not connect to DBus. Bluetooth integration is not available.
+ DEBUG qml: SPACING RESULTS 3 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-spacing-ui-vedcat2s/shell.qml"
+  INFO: Shell ID: "b50b27ef27c21010966230cf4d5ee706" Path ID "b50b27ef27c21010966230cf4d5ee706"
+  INFO: Saving logs to "/tmp/rusticq-spacing-ui-vedcat2s/quickshell/by-id/acish5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-spacing-ui-vedcat2s/quickshell/by-id/acish5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: SPACING RELOAD PASS
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-spacing-ui-vedcat2s/home/.config/aether/theme/colors.toml failed: File does not exist.
+PASS: 11 production content layouts × 2 densities × 3 palette/material modes × 3 padding choices; manual controls, validation, commit-only save and restart

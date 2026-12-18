@@ -549,12 +549,12 @@ Item {
             wait(40);
             const scroll = deviceNamed("deviceSettingsScroll");
             saveDevicePreview("device-audio");
-            if (scroll.contentHeight > scroll.height) verify(scroll.contentY > 0);
+            if (scroll.contentHeight > scroll.height) tryVerify(() => scroll.contentY > 0, 3000);
             const outputY = scroll.contentY;
             mouseClick(deviceNamed("deviceFeature_microphone"));
             tryCompare(Store, "deviceSettingsSection", "microphone");
             wait(40);
-            verify(scroll.contentY >= outputY);
+            tryVerify(() => scroll.contentY >= outputY, 3000);
             mouseClick(deviceNamed("deviceCategory_bluetooth"));
             tryCompare(devices, "loadedKind", "bluetooth");
             mouseClick(deviceNamed("deviceCategory_power"));

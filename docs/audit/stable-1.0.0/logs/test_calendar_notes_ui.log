@@ -1,0 +1,20 @@
+  INFO: Launching config: "/tmp/rusticq-calendar-notes-m0blegtx/shell.qml"
+  INFO: Shell ID: "9fdd91c1a4b37a1b1ce4bfca30cb6610" Path ID "9fdd91c1a4b37a1b1ce4bfca30cb6610"
+  INFO: Saving logs to "/tmp/rusticq-calendar-notes-m0blegtx/quickshell/by-id/5gysh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-calendar-notes-m0blegtx/quickshell/by-id/5gysh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-stable-ui-home-c4io0g4_/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: CALENDAR TEST test_calendar_navigation_and_leap_dates failed=false
+ DEBUG qml: CALENDAR TEST test_cancel_delete_and_empty_title failed=false
+ DEBUG qml: CALENDAR TEST test_compact_add_edit_and_shared_markers failed=false
+ DEBUG qml: CALENDAR TEST test_editor_scrolls_on_short_screens failed=false
+ DEBUG qml: CALENDAR TEST test_validation_and_safe_import_defaults failed=false
+ DEBUG qml: CALENDAR TEST test_z_save_and_preview failed=false
+ DEBUG qml: CALENDAR RESULTS 7 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-calendar-notes-m0blegtx/shell.qml"
+  INFO: Shell ID: "9fdd91c1a4b37a1b1ce4bfca30cb6610" Path ID "9fdd91c1a4b37a1b1ce4bfca30cb6610"
+  INFO: Saving logs to "/tmp/rusticq-calendar-notes-m0blegtx/quickshell/by-id/agzsh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-calendar-notes-m0blegtx/quickshell/by-id/agzsh5pt/ipc.sock"
+  INFO: Configuration Loaded
+ DEBUG qml: CALENDAR RELOAD PASS
+PASS: compact Add/Edit, categories, notes, shared date markers, delete/cancel, validation, navigation, scrolling and save/reload

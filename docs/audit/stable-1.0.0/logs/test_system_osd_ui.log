@@ -1,0 +1,20 @@
+  INFO: Launching config: "/tmp/rusticq-osd-ui-5k32m5o9/shell.qml"
+  INFO: Shell ID: "9201d6037e476bc42433cf0167a6356a" Path ID "9201d6037e476bc42433cf0167a6356a"
+  INFO: Saving logs to "/tmp/rusticq-osd-ui-5k32m5o9/quickshell/by-id/25hrh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-osd-ui-5k32m5o9/quickshell/by-id/25hrh5pt/ipc.sock"
+  INFO: Configuration Loaded
+  WARN scene: QML FileView at @config/Theme.qml[35:5]: Read of /tmp/rusticq-osd-ui-5k32m5o9/home/.config/aether/theme/colors.toml failed: File does not exist.
+ DEBUG qml: OSD TEST test_levels_and_keyboard_hardware_stages failed=false
+ DEBUG qml: OSD TEST test_trackpad_microphone_and_mute_have_real_status failed=false
+ DEBUG qml: OSD TEST test_unavailable_device_and_small_width failed=false
+ DEBUG qml: OSD TEST test_z_capture_redesigned_osd failed=false
+ DEBUG qml: OSD RESULTS 5 passed, 0 failed
+  INFO: Launching config: "/tmp/rusticq-osd-ui-5k32m5o9/shell.qml"
+  INFO: Shell ID: "9201d6037e476bc42433cf0167a6356a" Path ID "9201d6037e476bc42433cf0167a6356a"
+  INFO: Saving logs to "/tmp/rusticq-osd-ui-5k32m5o9/quickshell/by-id/95irh5pt/log.qslog"
+ ERROR quickshell.ipc: Failed to start IPC server on path "/tmp/rusticq-osd-ui-5k32m5o9/quickshell/by-id/95irh5pt/ipc.sock"
+ ERROR quickshell.service.pipewire.loop: Failed to connect pipewire context. Errno: 1
+  INFO: Configuration Loaded
+  WARN: Unable to find hyprland socket. Cannot connect to hyprland.
+ DEBUG qml: TOUCHPAD WATCH TO POPUP PASS
+Native OSD content: levels, stages, status, errors and compact width passed.
